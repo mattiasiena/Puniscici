@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Puniscimi</title>
+<meta name="claude:search" content="Party game di carte per adulti in italiano: a ogni turno si pesca una sfida e un twist da fare insieme, e chi non ce la fa riceve un castigo. Si aggiungono e tolgono giocatori, si cambiano o si scrivono carte, si assegnano penitenze agli altri e si tengono i punti su un solo telefono. Grafica lampone e gialla con un papà baffuto che impugna una pantofola. Simile a obbligo o verità, dare or twist, gioco delle penitenze.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d81e5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puniscimi">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <claude-header id="top">
+    <h1>Puniscimi</h1>
+    <button id="undo" data-a="undo" aria-label="Annulla l'ultima mossa" title="Annulla l'ultima mossa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg><span>Annulla</span></button>
+  </claude-header>
+  <main id="main" tabindex="-1"></main>
+  <nav id="nav" aria-label="Sezioni"></nav>
+</div>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Per giocare serve JavaScript attivo.</noscript>
+<script src="carte.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
