@@ -42,7 +42,8 @@ base: [
 "Fai la voce del navigatore mentre qualcuno va in cucina e torna",
 "Ripeti tre volte: trentatré trentini entrarono a Trento",
 "Presenta il tuo supereroe: nome, costume e superpotere inutile",
-"Fai una recensione da una stella di questa serata"
+"Fai una recensione da una stella di questa serata",
+"Qual è la cosa più inutile che hai comprato? Convinci il gruppo a ricomprartela"
 ],
 hot: [
 "Prova la tua miglior frase d'abbordaggio su un oggetto della stanza",
@@ -56,7 +57,8 @@ hot: [
 "Improvvisa la tua bio sincera per un'app di incontri",
 "Di' cosa ti fa perdere la testa in una persona",
 "Fai una proposta di matrimonio a chi vuoi tra i presenti",
-"Mima il tuo ultimo appuntamento finché qualcuno capisce com'è finito"
+"Mima il tuo ultimo appuntamento finché qualcuno capisce com'è finito",
+"Qual è la cosa più folle che hai fatto per fare colpo su qualcuno? Racconta com'è andata"
 ],
 adult: [
 "Racconta la tua fantasia più ricorrente, senza dire chi c'è dentro",
