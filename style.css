@@ -7,7 +7,11 @@
 [data-mode=adulti]{--rosa:#8f0d33;--rosa2:#760828}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--rosa);color:#fff;font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+/* Lo sfondo della pagina ha il colore di ciò che tocca il bordo in basso: niente strisce sotto la barra. */
+html{background:var(--ink)}html[data-vista=inizio]{background:#fff}
+/* App installata su iPhone: 100% lascia fuori l'altezza della barra di stato, 100vh arriva fino al bordo. */
+@supports(-webkit-touch-callout:none){@media(display-mode:standalone){html,body{height:100vh}}}
+body{background:inherit;color:#fff;font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Bowlby,Rubik,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:anywhere}
 p{margin:0}
 button,input,textarea{font:inherit;color:inherit}
@@ -16,17 +20,18 @@ button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--giallo);outline-offset:2px}
 .white :focus-visible,.card.dare :focus-visible{outline-color:var(--ink)}
 svg{display:block}
-#nav svg,.ic svg,#undo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#nav svg,.ic svg,.hb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
-#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#app{height:100%;background:var(--rosa);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #top{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--st)) var(--sr) 8px var(--sl);--claude-color:#fff;--claude-background:transparent}
-#top h1{font-size:22px;flex:1}
-#undo{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:22px;font-weight:600}
-#undo[hidden]{display:none}
+#top h1{font-size:clamp(17px,5.6vw,22px);flex:1;white-space:nowrap}
+.hb{display:flex;flex:none;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:22px;font-weight:600}
+.hb[hidden]{display:none}
+#casa{background:var(--ink);padding:0 14px 0 11px}
 #main{overflow:auto;overscroll-behavior:contain;outline:0}
-#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--ink);padding:0 var(--sr) var(--sb) var(--sl)}
+#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--ink);padding:0 var(--sr) max(0px,calc(var(--sb) - 18px)) var(--sl)}
 #nav[hidden]{display:none}
-#nav button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:62px;font-size:13px;font-weight:600;color:#f3c4d4;position:relative}
+#nav button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;font-size:13px;font-weight:600;color:#f3c4d4;position:relative}
 #nav [aria-current]{color:var(--giallo)}
 #nav i{position:absolute;top:6px;left:calc(50% + 8px);min-width:20px;height:20px;border-radius:10px;background:var(--giallo);color:var(--ink);font:700 13px/20px Rubik,sans-serif;padding:0 5px}
 

@@ -6,8 +6,8 @@ const KEY = 'puniscimi.v1';
 const TYPES = {s: 'Sfida', t: 'Twist', c: 'Castigo'};
 const PLUR = {s: 'Sfide', t: 'Twist', c: 'Castighi'};
 const MODES = {
-  classica: {n: 'Classica', d: 'Figuracce, balletti e un po\' di flirt', t: 'Papà ha un castigo per tutti', go: 'Siamo tutti maggiorenni, si gioca', packs: {base: true, hot: true, adult: false}},
-  adulti: {n: '+18', d: 'Confessioni bollenti, baci e provocazioni', t: 'Stasera papà chiude la porta', go: 'Siamo adulti e d\'accordo, si gioca', packs: {base: false, hot: true, adult: true}}
+  classica: {n: 'Classica', d: 'Figuracce, balletti e un po\' di flirt', t: 'Papà ha un castigo per tutti', go: 'Siamo tutti maggiorenni, si gioca', re: 'Riprendi la partita', packs: {base: true, hot: true, adult: false}},
+  adulti: {n: '+18', d: 'Confessioni bollenti, baci e provocazioni', t: 'Stasera papà chiude la porta', go: 'Siamo adulti e d\'accordo, si gioca', re: 'Siamo adulti e d\'accordo, si riprende', packs: {base: false, hot: true, adult: true}}
 };
 const PACKS = {
   base: ['Classico', 'Figuracce, balletti e imitazioni'],
@@ -132,10 +132,13 @@ const addForm = () => `<form class="add" data-f="addp"><input class="in" id="new
 
 // ---------- Schermate ----------
 const modeBtns = () => Object.entries(MODES).map(([k, m]) => `<button data-a="mode" data-v="${k}" aria-pressed="${S.mode === k}"><b>${m.n}</b><span>${m.d}</span></button>`).join('');
+// Partita lasciata a metà: dalla schermata iniziale si può riprendere.
+const paused = () => S.phase !== 'win' && !!P(S.turn) && (S.phase !== 'draw' || S.log.length > 0 || S.turn !== S.players[0].id);
 const home = () => `<div class="home"><section class="hero"><h2>${MODES[S.mode].t}</h2>${dad(S.mode === 'adulti' ? 'malizioso' : 'serio')}</section>
   <section class="setup"><div><h3>Modalità</h3><div class="mode" role="group" aria-label="Modalità di gioco">${modeBtns()}</div><h3>Chi gioca stasera?</h3>${addForm()}
   <ul class="pl">${S.players.map(p => `<li><input id="n-${p.id}" data-ren="${p.id}" maxlength="24" value="${esc(p.n)}" aria-label="Nome di ${esc(p.n)}">${ic('x', 'delp', 'Togli ' + p.n, `data-v="${p.id}"`)}</li>`).join('')}</ul>
-  <button class="btn y go" data-a="start" ${S.players.length < 2 ? 'disabled' : ''}>${MODES[S.mode].go}</button>
+  <button class="btn y go" data-a="start" ${S.players.length < 2 ? 'disabled' : ''}>${paused() ? MODES[S.mode].re : MODES[S.mode].go}</button>
+  ${paused() ? `<button class="btn s o go" data-a="nuova" ${S.players.length < 2 ? 'disabled' : ''}>Nuova partita, punti a zero</button>` : ''}
   <p class="hint">${S.players.length < 2 ? 'Servono almeno 2 giocatori, fino a 20. ' : ''}Basta un telefono da passarsi. Ogni carta si può cambiare o rifiutare.</p></div></section></div>`;
 
 const cardBox = (t, cls) => {
@@ -203,7 +206,7 @@ const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
   <div class="set"><p>Punti per vincere</p>${seg('goal', [[3, '3'], [5, '5'], [10, '10'], [0, 'Senza fine']], S.rules.goal)}</div>
   <div class="set"><p>Cambi di carta per turno</p>${seg('swaps', [[1, '1'], [3, '3'], [5, '5'], [0, 'Illimitati']], S.rules.swaps)}</div>
   <div class="set"><p>Chi rifiuta un castigo</p>${seg('refuse', [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']], refuseRule())}</div>
-  <h3>Partita</h3><div class="row"><button class="btn s" data-a="again">${armed === 'again' ? 'Sicuro? Tocca ancora' : 'Azzera i punti e ricomincia'}</button><button class="btn s o" data-a="quit">${armed === 'quit' ? 'Sicuro? Tocca ancora' : 'Torna alla schermata iniziale'}</button></div>
+  <h3>Partita</h3><div class="row"><button class="btn s" data-a="again">${armed === 'again' ? 'Sicuro? Tocca ancora' : 'Azzera i punti e ricomincia'}</button><button class="btn s o" data-a="home">Torna alla schermata iniziale</button></div>
   <p class="hint" style="margin-top:22px">Gioco non ufficiale ispirato alla meccanica di «Punish Me, Daddy»; i testi delle carte sono originali. Solo per maggiorenni: nessuno è mai obbligato a fare nulla.</p></div>`;
 
 const sheet = () => {
@@ -227,10 +230,12 @@ const render = () => {
   const f = document.activeElement?.id, sel = f && 'selectionStart' in document.activeElement ? document.activeElement.selectionStart : null;
   m.innerHTML = {home, gioca: play, giocatori: people, carte: deck, regole: rules}[view]();
   document.documentElement.dataset.mode = S.mode;
+  document.documentElement.dataset.vista = S.on ? 'gioco' : 'inizio';
   document.querySelector('meta[name=theme-color]').content = S.mode === 'adulti' ? '#8f0d33' : '#d81e5b';
   m.dataset.view = view; m.scrollTop = same ? y : 0;
   const on = m.querySelector('.chips .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
   $('undo').hidden = !hist.length;
+  $('casa').hidden = !S.on;
   $('nav').hidden = !S.on;
   $('nav').innerHTML = [['gioca', 'Gioca'], ['giocatori', 'Giocatori'], ['carte', 'Carte'], ['regole', 'Regole']].map(([k, l]) => `<button data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}${k === 'giocatori' && S.pending.length ? `<i aria-label="castighi in sospeso">${S.pending.length}</i>` : ''}</button>`).join('');
   const py = document.querySelector('.panel')?.scrollTop ?? 0;
@@ -258,11 +263,13 @@ const findCard = id => ['s', 't', 'c'].map(t => S.mine[t].find(c => c.id === id)
 const A = {
   undo() { if (!hist.length) return; const {tab} = S; load(JSON.parse(hist.pop())); if (S.on) S.tab = tab; stopTimer(); save(); render(); toast('Mossa annullata'); },
   tab(v) { S.tab = v; armed = ''; save(); render(); },
-  start() { act(() => { S.on = true; S.tab = 'gioca'; if (!P(S.turn)) goTurn(S.players[0].id); }); },
+  start() { act(() => { if (S.phase === 'win') reset(); S.on = true; S.tab = 'gioca'; if (!P(S.turn)) goTurn(S.players[0].id); }); },
+  nuova() { act(() => { reset(); S.on = true; }); toast('Nuova partita: si riparte da zero'); },
+  home() { stopTimer(); act(() => { S.on = false; S.tab = 'gioca'; }); },
   delp(v) {
     const n = name(v);
     act(() => {
-      if (S.on && S.turn === v) goTurn(after(v));
+      if (S.turn === v) goTurn(after(v));
       S.players = S.players.filter(p => p.id !== v); S.pending = S.pending.filter(q => q.to !== v);
       if (S.turn === v) S.turn = null;
       if (S.on) note(`${n} lascia la partita`);
@@ -296,7 +303,6 @@ const A = {
   later() { if (!needText()) return; act(() => { const s = S.sheet; S.pending.push({id: newId('q'), from: s.from, to: s.to, x: sheetText()}); closeSheet(true); }); toast('In sospeso: lo trovi in Giocatori'); },
   again() { S.phase === 'win' && S.tab === 'gioca' ? act(reset) : confirmTwice('again', reset); },
   endless() { act(() => { S.rules.goal = 0; goTurn(after(S.turn)); }); },
-  quit() { confirmTwice('quit', () => { reset(); S.on = false; }); },
   deck(v) { S.deck = v; S.editing = null; save(); render(); },
   pack(v) { act(() => { S.packs[v] = !S.packs[v]; }); },
   tog(v) { act(() => { if (S.off[v]) delete S.off[v]; else S.off[v] = 1; }); },
@@ -312,7 +318,7 @@ const A = {
     const x = S.mine[S.deck].map(c => c.x).join('\n');
     try { await navigator.clipboard.writeText(x); toast('Carte copiate'); } catch (e) { act(() => { S.drafts.newc = x; }); $('newc').select(); toast('Seleziona e copia il testo dal riquadro'); }
   },
-  mode(v) { if (v !== S.mode) act(() => { S.mode = v; Object.assign(S.packs, MODES[v].packs); }); },
+  mode(v) { if (v !== S.mode) act(() => { S.mode = v; Object.assign(S.packs, MODES[v].packs); if (S.phase === 'play') goTurn(S.turn); }); },
   goal(v) { act(() => { S.rules.goal = +v; if (S.phase === 'win') goTurn(after(S.turn)); }); },
   swaps(v) { act(() => { S.rules.swaps = +v; }); },
   refuseRule(v) { act(() => { S.rules[refKey()] = v; }); }
@@ -360,7 +366,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) A.close(); });
 // Tasto indietro di Android: true se l'app ha gestito il tocco.
-window.indietro = () => { if (S.sheet) { A.close(); return true; } if (S.on && S.tab !== 'gioca') { A.tab('gioca'); return true; } return false; };
+window.indietro = () => { if (S.sheet) { A.close(); return true; } if (S.on && S.tab !== 'gioca') { A.tab('gioca'); return true; } if (S.on) { A.home(); return true; } return false; };
 
 // ---------- Avvio ----------
 const boot = d => { let x = d && d.v ? d : null; if (!x) try { x = JSON.parse(localStorage.getItem(KEY)); } catch (e) { x = null; } load(x); render(); };
