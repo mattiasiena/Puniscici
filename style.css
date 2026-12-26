@@ -59,7 +59,7 @@ svg{display:block}
 .setup .btn.go{width:100%;margin-top:16px;display:block}
 .hint{font-size:14px;color:#6c3a4f;margin-top:10px}
 .add{display:flex;gap:8px}.add .btn{flex:none}
-.in{width:100%;min-height:50px;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:16px;background:#fff;color:var(--ink)}
+.in{display:block;width:100%;min-height:50px;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:16px;background:#fff;color:var(--ink)}
 .in::placeholder{color:#8d6474;opacity:1}
 textarea.in{min-height:92px;resize:vertical;line-height:1.35;display:block}
 .pl{list-style:none;margin:14px auto 0;padding:0;display:grid;gap:8px}
