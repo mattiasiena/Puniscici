@@ -3,8 +3,8 @@
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'puniscimi.v1';
-const TYPES = {s: 'Sfida', t: 'Twist', c: 'Penitenza'};
-const PLUR = {s: 'Sfide', t: 'Twist', c: 'Penitenze'};
+const TYPES = {s: 'Sfida', t: 'Snag', c: 'Penitenza'};
+const PLUR = {s: 'Sfide', t: 'Snag', c: 'Penitenze'};
 const MODES = {
   classica: {n: 'Classica', d: 'Figuracce, balletti e un po\' di flirt', t: 'Papà ha una penitenza per tutti', go: 'Siamo tutti maggiorenni, si gioca', re: 'Riprendi la partita', packs: {base: true, hot: true, adult: false}},
   adulti: {n: '+18', d: 'Confessioni bollenti, baci e provocazioni', t: 'Stasera papà chiude la porta', go: 'Siamo adulti e d\'accordo, si gioca', re: 'Siamo adulti e d\'accordo, si riprende', packs: {base: false, hot: true, adult: true}}
@@ -165,7 +165,7 @@ const play = () => {
     const d = S.phase === 'draw';
     const rest = S.rules.swaps ? S.rules.swaps - S.swaps : 0;
     body = `${chips()}<div class="who"><h2>Tocca a ${esc(p.n)}</h2>${d ? '' : `<button class="btn s" id="timer" data-a="timer">${left ? `${left} s, ferma` : '30 secondi'}</button>`}</div>
-      <div class="deck">${d ? `<div class="card dare back">${BAFFI}<h3>Sfida</h3></div><div class="card twist back">${BAFFI}<h3>Twist</h3></div>` : cardBox('s', 'dare') + cardBox('t', 'twist')}</div>
+      <div class="deck">${d ? `<div class="card dare back">${BAFFI}<h3>Sfida</h3></div><div class="card twist back">${BAFFI}<h3>Snag</h3></div>` : cardBox('s', 'dare') + cardBox('t', 'twist')}</div>
       ${d ? `<button class="btn y" data-a="draw">Pesca le carte</button><div class="row"><button class="btn s o" data-a="skip">Salta il turno${costs()}</button><button class="btn s" data-a="punish">Punisci qualcuno</button></div>`
           : `<div class="row"><button class="btn w" data-a="fail">Non ce la faccio</button><button class="btn y" data-a="ok">Fatto, +1 punto</button></div>
              <div class="row"><button class="btn s" data-a="punish">Punisci qualcuno</button></div>
@@ -200,7 +200,7 @@ const deck = () => `<div class="white"><h2>Carte</h2><div>${seg('deck', Object.k
 
 const REF = {zero: 'Perdi tutti i punti e riparti da zero', uno: 'Perdi 1 punto, ma non scendi mai sotto zero', niente: 'Non perdi punti'};
 const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
-  <li><b>Pesca.</b> A ogni turno prendi una Sfida e un Twist, e falli nello stesso momento.</li>
+  <li><b>Pesca.</b> A ogni turno prendi una Sfida e uno Snag, e falli nello stesso momento.</li>
   <li><b>Ce la fai?</b> Prendi 1 punto.</li>
   <li><b>Non ce la fai o non vuoi?</b> Ti tocca una Penitenza.</li>
   <li><b>Rifiuti la Penitenza o salti il turno?</b> ${REF[refuseRule()]}.</li>

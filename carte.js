@@ -1,4 +1,4 @@
-// Mazzo originale in italiano. s = sfide, t = twist, c = penitenze.
+// Mazzo originale in italiano. s = sfide, t = snag, c = penitenze.
 // Gli id sono la posizione nella lista (s-base-0, t-hot-3...): aggiungi carte solo in fondo.
 window.CARTE = {
 s: {
