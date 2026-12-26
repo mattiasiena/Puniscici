@@ -22,7 +22,7 @@ const fresh = () => ({
   piles: {s: [], t: [], c: []}, mode: 'classica', packs: {base: true, hot: true, adult: false, drink: false}, off: {}, edits: {}, mine: {s: [], t: [], c: []},
   rules: {goal: 5, swaps: 3, refuse: 'zero', refuse18: 'niente'}, pending: [], log: [], sheet: null, deck: 's', editing: null, drafts: {}, seq: 1
 });
-let S = fresh(), hist = [], flip = '', timer = 0, left = 0, toastT = 0, audio = null, armed = '';
+let S = fresh(), flip = '', timer = 0, left = 0, toastT = 0, audio = null, armed = '';
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* senza memoria si gioca lo stesso */ } };
 const load = d => {
@@ -62,7 +62,7 @@ const after = id => { const i = S.players.findIndex(p => p.id === id); return S.
 const pts = n => n === 1 ? '1 punto' : `${n} punti`;
 const note = x => { S.log.unshift(x); S.log.length = Math.min(S.log.length, 30); };
 const ranked = () => [...S.players].sort((a, b) => b.p - a.p);
-const act = fn => { const before = JSON.stringify(S); fn(); if (JSON.stringify(S) !== before) { hist.push(before); if (hist.length > 40) hist.shift(); } save(); render(); };
+const act = fn => { fn(); save(); render(); };
 const toast = x => { $('toast').textContent = x; clearTimeout(toastT); toastT = setTimeout(() => $('toast').textContent = '', 2400); };
 const goTurn = id => { S.turn = id; S.phase = 'draw'; S.card = {s: null, t: null}; S.swaps = 0; stopTimer(); };
 // In +18 rifiutare non costa nulla, salvo che il gruppo scelga altro. Ogni modalità ricorda la sua regola.
@@ -138,7 +138,7 @@ const home = () => `<div class="home"><section class="hero"><h2>${MODES[S.mode].
   <section class="setup"><div><h3>Modalità</h3><div class="mode" role="group" aria-label="Modalità di gioco">${modeBtns()}</div><h3>Chi gioca stasera?</h3>${addForm()}
   <ul class="pl">${S.players.map(p => `<li><input id="n-${p.id}" data-ren="${p.id}" maxlength="24" value="${esc(p.n)}" aria-label="Nome di ${esc(p.n)}">${ic('x', 'delp', 'Togli ' + p.n, `data-v="${p.id}"`)}</li>`).join('')}</ul>
   <button class="btn y go" data-a="start" ${S.players.length < 2 ? 'disabled' : ''}>${paused() ? MODES[S.mode].re : MODES[S.mode].go}</button>
-  ${paused() ? `<button class="btn s o go" data-a="nuova" ${S.players.length < 2 ? 'disabled' : ''}>Nuova partita, punti a zero</button>` : ''}
+  ${paused() ? `<button class="btn s o go" data-a="nuova" ${S.players.length < 2 ? 'disabled' : ''}>${armed === 'nuova' ? 'Sicuro? Tocca ancora' : 'Nuova partita, punti a zero'}</button>` : ''}
   <p class="hint">${S.players.length < 2 ? 'Servono almeno 2 giocatori, fino a 20. ' : ''}Basta un telefono da passarsi. Ogni carta si può cambiare o rifiutare.</p></div></section></div>`;
 
 const cardBox = (t, cls) => {
@@ -234,7 +234,6 @@ const render = () => {
   document.querySelector('meta[name=theme-color]').content = S.mode === 'adulti' ? '#8f0d33' : '#d81e5b';
   m.dataset.view = view; m.scrollTop = same ? y : 0;
   const on = m.querySelector('.chips .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
-  $('undo').hidden = !hist.length;
   $('casa').hidden = !S.on;
   $('nav').hidden = !S.on;
   $('nav').innerHTML = [['gioca', 'Gioca'], ['giocatori', 'Giocatori'], ['carte', 'Carte'], ['regole', 'Regole']].map(([k, l]) => `<button data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}${k === 'giocatori' && S.pending.length ? `<i aria-label="castighi in sospeso">${S.pending.length}</i>` : ''}</button>`).join('');
@@ -256,15 +255,14 @@ const sheetText = () => { const s = S.sheet; return s.pend ? S.pending.find(p =>
 const closeSheet = done => { const s = S.sheet; if (s.pend && done) S.pending = S.pending.filter(p => p.id !== s.pend); S.sheet = null; delete S.drafts.own; if (s.fail && done) goTurn(after(S.turn)); };
 const needText = () => { if (sheetText()) return true; toast('Scrivi prima il castigo'); $('own')?.focus(); return false; };
 const by = s => s.from ? `, deciso da ${name(s.from)}` : '';
-const confirmTwice = (k, fn) => { if (armed === k) { armed = ''; act(fn); } else { armed = k; render(); setTimeout(() => { if (armed === k) { armed = ''; if (S.tab === 'regole') render(); } }, 3500); } };
+const confirmTwice = (k, fn) => { if (armed === k) { armed = ''; act(fn); } else { armed = k; render(); setTimeout(() => { if (armed === k) { armed = ''; if (S.tab === 'regole' || !S.on) render(); } }, 3500); } };
 const reset = () => { S.players.forEach(p => { p.p = 0; p.c = 0; }); S.pending = []; S.log = []; S.sheet = null; S.tab = 'gioca'; goTurn(S.players[0].id); };
 const findCard = id => ['s', 't', 'c'].map(t => S.mine[t].find(c => c.id === id)).find(Boolean);
 
 const A = {
-  undo() { if (!hist.length) return; const {tab} = S; load(JSON.parse(hist.pop())); if (S.on) S.tab = tab; stopTimer(); save(); render(); toast('Mossa annullata'); },
   tab(v) { S.tab = v; armed = ''; save(); render(); },
   start() { act(() => { if (S.phase === 'win') reset(); S.on = true; S.tab = 'gioca'; if (!P(S.turn)) goTurn(S.players[0].id); }); },
-  nuova() { act(() => { reset(); S.on = true; }); toast('Nuova partita: si riparte da zero'); },
+  nuova() { confirmTwice('nuova', () => { reset(); S.on = true; }); },
   home() { stopTimer(); act(() => { S.on = false; S.tab = 'gioca'; }); },
   delp(v) {
     const n = name(v);

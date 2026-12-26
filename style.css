@@ -23,7 +23,7 @@ svg{display:block}
 #nav svg,.ic svg,.hb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
 #app{height:100%;background:var(--rosa);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-#top{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--st)) var(--sr) 8px var(--sl);--claude-color:#fff;--claude-background:transparent}
+#top{display:flex;align-items:center;gap:10px;min-height:calc(60px + var(--st));padding:calc(8px + var(--st)) var(--sr) 8px var(--sl);--claude-color:#fff;--claude-background:transparent}
 #top h1{font-size:clamp(17px,5.6vw,22px);flex:1;white-space:nowrap}
 .hb{display:flex;flex:none;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:22px;font-weight:600}
 .hb[hidden]{display:none}
@@ -174,5 +174,4 @@ textarea.in{min-height:92px;resize:vertical;line-height:1.35;display:block}
   #sheet{align-items:center}.panel{border-radius:26px}
 }
 @media(max-height:700px){.stage{gap:10px;padding-bottom:12px}.deck{min-height:264px}.card{min-height:128px;padding:6px 16px 12px;gap:2px}.twist{padding-top:12px}.card p,.card.long p{font-size:18px}.who h2{font-size:26px}.back svg{width:110px}.hero svg{width:min(210px,52vw)}.panel .card{min-height:130px}}
-@media(max-width:520px){#undo span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
