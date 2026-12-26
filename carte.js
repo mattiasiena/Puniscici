@@ -92,7 +92,21 @@ drink: [
 "Elenca dieci cocktail: ogni pausa lunga vale un sorso",
 "Racconta la tua serata finita peggio",
 "Sfida chi vuoi a fissarsi negli occhi: chi ride per primo beve un sorso",
-"Inventa un cocktail dedicato a chi ti siede a destra e spiega la ricetta"
+"Inventa un cocktail dedicato a chi ti siede a destra e spiega la ricetta",
+"Di' tre cose che non hai mai fatto: chi le ha fatte beve un sorso",
+"Racconta due verità e una bugia: chi non scopre la bugia beve un sorso",
+"Sfida chi vuoi a sasso, carta, forbice: chi perde beve un sorso",
+"Scegli una categoria, per esempio i gusti di gelato: uno a testa, chi si blocca beve un sorso",
+"Contate tutti insieme fino a 21, un numero a testa: chi sbaglia beve un sorso",
+"Chi si addormenta sempre alle feste? Al tre tutti indicano qualcuno: chi riceve più voti beve un sorso",
+"Di' cinque città con la lettera scelta dal gruppo: se ti blocchi, bevi un sorso",
+"Fai uno spot televisivo per la bevanda che hai in mano",
+"Fai il barista che ascolta le pene d'amore di chi ti siede a sinistra",
+"Convinci il gruppo che nel tuo bicchiere c'è una pozione magica",
+"Insegna a tutti un brindisi in una lingua inventata, con tanto di gesto",
+"Annusa il bicchiere di chi ti siede di fronte e indovina cosa sta bevendo",
+"Fai il discorso alle nozze di due giocatori a tua scelta e chiudi con un brindisi",
+"Brinda a chi ti siede a destra usando solo complimenti assurdi"
 ]},
 t: {
 base: [
@@ -172,7 +186,18 @@ drink: [
 "bevendo un sorso ogni volta che dici «ehm»",
 "con il mignolo alzato e il bicchiere in mano",
 "brindando con qualcuno dopo ogni frase",
-"facendo bere un sorso a chi ride"
+"facendo bere un sorso a chi ride",
+"chiudendo ogni frase con «cin cin»",
+"come un sommelier insopportabile",
+"come se fossi al bancone di un bar alle quattro del mattino",
+"come se stessi facendo il discorso a un matrimonio",
+"tenendo il bicchiere con due mani, come una reliquia",
+"alzando il bicchiere ogni volta che dici un nome",
+"con un bicchiere di plastica vuoto in equilibrio sulla testa",
+"bevendo un sorso prima di cominciare e uno alla fine",
+"bevendo un sorso se qualcuno ride, tre al massimo",
+"facendo finta che nel bicchiere ci sia qualcosa di disgustoso",
+"guardando tutti attraverso il fondo del bicchiere"
 ]},
 c: {
 base: [
@@ -251,6 +276,19 @@ drink: [
 "Per un giro bevi solo con la mano sbagliata: ogni errore, un sorso",
 "Scegli un compagno di bevute: per un giro, quando beve uno beve anche l'altro",
 "Bevi un bicchiere d'acqua intero. Papà ci tiene",
-"Distribuisci tre sorsi a chi vuoi, poi bevine uno tu"
+"Distribuisci tre sorsi a chi vuoi, poi bevine uno tu",
+"Lancia una moneta: con testa bevi due sorsi, con croce li dai a chi vuoi",
+"Fai un brindisi in onore di chi ha più punti, poi bevi un sorso",
+"Per un giro bevi un sorso ogni volta che qualcuno dice il tuo nome, tre al massimo",
+"Per un giro è vietato dire «bere»: ogni errore, un sorso",
+"Inventa una regola: per un giro chi la infrange beve un sorso, e vale anche per te",
+"Bicchiere sequestrato fino al tuo prossimo turno",
+"Riempi il bicchiere a tutti quelli che lo vogliono",
+"Bevi un sorso senza usare le mani",
+"Bevi un sorso a braccia intrecciate con chi vuoi, se è d'accordo",
+"Fai i gargarismi con l'acqua sulle note di «Tanti auguri»",
+"Bevi un sorso e racconta una cosa che non rifaresti mai",
+"Per un giro chiedi il permesso al gruppo prima di ogni sorso",
+"Mignolo alzato ogni volta che bevi, fino a fine partita: se te ne dimentichi, un sorso"
 ]}
 };
