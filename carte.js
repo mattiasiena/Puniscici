@@ -1,4 +1,4 @@
-// Mazzo originale in italiano. s = sfide, t = twist, c = castighi.
+// Mazzo originale in italiano. s = sfide, t = twist, c = penitenze.
 // Gli id sono la posizione nella lista (s-base-0, t-hot-3...): aggiungi carte solo in fondo.
 window.CARTE = {
 s: {
@@ -204,7 +204,7 @@ drink: [
 c: {
 base: [
 "Chiedi il permesso al gruppo prima di parlare, fino al tuo prossimo turno",
-"In castigo: faccia al muro finché non finisce il turno dopo il tuo",
+"In penitenza: faccia al muro finché non finisce il turno dopo il tuo",
 "Fai il cameriere del gruppo fino al tuo prossimo turno",
 "Parla solo attraverso un calzino infilato sulla mano, fino al tuo prossimo turno",
 "Il gruppo ti sceglie un soprannome: vale per tutta la partita",

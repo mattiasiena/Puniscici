@@ -3,10 +3,10 @@
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'puniscimi.v1';
-const TYPES = {s: 'Sfida', t: 'Twist', c: 'Castigo'};
-const PLUR = {s: 'Sfide', t: 'Twist', c: 'Castighi'};
+const TYPES = {s: 'Sfida', t: 'Twist', c: 'Penitenza'};
+const PLUR = {s: 'Sfide', t: 'Twist', c: 'Penitenze'};
 const MODES = {
-  classica: {n: 'Classica', d: 'Figuracce, balletti e un po\' di flirt', t: 'Papà ha un castigo per tutti', go: 'Siamo tutti maggiorenni, si gioca', re: 'Riprendi la partita', packs: {base: true, hot: true, adult: false}},
+  classica: {n: 'Classica', d: 'Figuracce, balletti e un po\' di flirt', t: 'Papà ha una penitenza per tutti', go: 'Siamo tutti maggiorenni, si gioca', re: 'Riprendi la partita', packs: {base: true, hot: true, adult: false}},
   adulti: {n: '+18', d: 'Confessioni bollenti, baci e provocazioni', t: 'Stasera papà chiude la porta', go: 'Siamo adulti e d\'accordo, si gioca', re: 'Siamo adulti e d\'accordo, si riprende', packs: {base: false, hot: true, adult: true}}
 };
 const PACKS = {
@@ -67,7 +67,7 @@ const ranked = () => [...S.players].sort((a, b) => b.p - a.p);
 const act = fn => { fn(); save(); render(); };
 const toast = x => { $('toast').textContent = x; clearTimeout(toastT); toastT = setTimeout(() => $('toast').textContent = '', 2400); };
 const goTurn = id => { S.turn = id; S.phase = 'draw'; S.card = {s: null, t: null}; S.swaps = 0; stopTimer(); };
-// Penalità per chi rifiuta un castigo o salta il turno. Ogni modalità ricorda la sua regola.
+// Penalità per chi rifiuta una penitenza o salta il turno. Ogni modalità ricorda la sua regola.
 const refKey = () => S.mode === 'adulti' ? 'refuse18' : 'refuse';
 const refuseRule = () => S.rules[refKey()];
 const penalty = p => { const r = refuseRule(); p.p = r === 'zero' ? 0 : r === 'uno' ? Math.max(0, p.p - 1) : p.p; };
@@ -177,9 +177,9 @@ const play = () => {
 const people = () => `<div class="white"><h2>Giocatori</h2>${addForm()}
   <ul class="gp">${S.players.map(p => `<li class="${p.id === S.turn ? 'on' : ''}"><div class="l1"><input id="n-${p.id}" data-ren="${p.id}" maxlength="24" value="${esc(p.n)}" aria-label="Nome di ${esc(p.n)}">
     ${ic('meno', 'pt', 'Togli un punto a ' + p.n, `data-v="${p.id}" data-d="-1" ${p.p ? '' : 'disabled'}`)}<output aria-label="Punti">${p.p}</output>${ic('piu', 'pt', 'Aggiungi un punto a ' + p.n, `data-v="${p.id}" data-d="1"`)}${ic('cestino', 'delp', 'Togli ' + p.n + ' dalla partita', `data-v="${p.id}"`)}</div>
-    <div class="l2"><span>${p.id === S.turn ? 'È il suo turno. ' : ''}${p.c === 1 ? '1 castigo fatto' : `${p.c} castighi fatti`}</span><button class="btn s" data-a="punish" data-v="${p.id}">Punisci</button></div></li>`).join('')}</ul>
+    <div class="l2"><span>${p.id === S.turn ? 'È il suo turno. ' : ''}${p.c === 1 ? '1 penitenza fatta' : `${p.c} penitenze fatte`}</span><button class="btn s" data-a="punish" data-v="${p.id}">Punisci</button></div></li>`).join('')}</ul>
   <div class="row" style="margin-top:14px"><button class="btn s o" data-a="shuffle">Mescola l'ordine dei turni</button></div>
-  ${S.pending.length ? `<h3>Castighi in sospeso</h3><ul class="pend">${S.pending.map(q => `<li><button data-a="openp" data-v="${q.id}"><b>${esc(name(q.to))}</b><span>${esc(q.x)}</span></button></li>`).join('')}</ul>` : ''}
+  ${S.pending.length ? `<h3>Penitenze in sospeso</h3><ul class="pend">${S.pending.map(q => `<li><button data-a="openp" data-v="${q.id}"><b>${esc(name(q.to))}</b><span>${esc(q.x)}</span></button></li>`).join('')}</ul>` : ''}
   ${S.log.length ? `<h3>Ultime mosse</h3><ul class="log">${S.log.slice(0, 10).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</div>`;
 
 const cardList = () => {
@@ -202,14 +202,14 @@ const REF = {zero: 'Perdi tutti i punti e riparti da zero', uno: 'Perdi 1 punto,
 const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
   <li><b>Pesca.</b> A ogni turno prendi una Sfida e un Twist, e falli nello stesso momento.</li>
   <li><b>Ce la fai?</b> Prendi 1 punto.</li>
-  <li><b>Non ce la fai o non vuoi?</b> Ti tocca un Castigo.</li>
-  <li><b>Rifiuti il Castigo o salti il turno?</b> ${REF[refuseRule()]}.</li>
-  <li><b>In più, in questa app:</b> puoi cambiare le carte che non ti piacciono, punire un altro giocatore quando vuoi e lasciare un castigo in sospeso per dopo.</li></ol>
+  <li><b>Non ce la fai o non vuoi?</b> Ti tocca una Penitenza.</li>
+  <li><b>Rifiuti la Penitenza o salti il turno?</b> ${REF[refuseRule()]}.</li>
+  <li><b>In più, in questa app:</b> puoi cambiare le carte che non ti piacciono, punire un altro giocatore quando vuoi e lasciare una penitenza in sospeso per dopo.</li></ol>
   <h3>Impostazioni</h3>
   <div class="set"><p>Modalità</p>${seg('mode', Object.entries(MODES).map(([k, m]) => [k, m.n]), S.mode)}</div>
   <div class="set"><p>Punti per vincere</p>${seg('goal', [[3, '3'], [5, '5'], [10, '10'], [0, 'Senza fine']], S.rules.goal)}</div>
   <div class="set"><p>Cambi di carta per turno</p>${seg('swaps', [[1, '1'], [3, '3'], [5, '5'], [0, 'Illimitati']], S.rules.swaps)}</div>
-  <div class="set"><p>Chi rifiuta un castigo o salta il turno</p>${seg('refuse', [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']], refuseRule())}</div>
+  <div class="set"><p>Chi rifiuta una penitenza o salta il turno</p>${seg('refuse', [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']], refuseRule())}</div>
   <h3>Partita</h3><div class="row"><button class="btn s" data-a="again">${armed === 'again' ? 'Sicuro? Tocca ancora' : 'Azzera i punti e ricomincia'}</button><button class="btn s o" data-a="home">Torna alla schermata iniziale</button></div>
   <p class="hint" style="margin-top:22px">Solo per maggiorenni: nessuno è mai obbligato a fare nulla.</p></div>`;
 
@@ -218,12 +218,12 @@ const sheet = () => {
   const q = s.pend && S.pending.find(p => p.id === s.pend), x = q ? q.x : s.own ? null : text(s.c);
   const pick = (label, a, list, cur) => `<div class="pick"><p>${label}</p><div>${list.map(p => `<button data-a="${a}" data-v="${p.id}" aria-pressed="${p.id === cur}">${esc(p.n)}</button>`).join('')}</div></div>`;
   return `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
-  <div class="ph">${dad('furioso')}<h2 id="sh" tabindex="-1">Castigo per ${esc(name(s.to))}</h2>${ic('x', 'close', 'Chiudi')}</div>
+  <div class="ph">${dad('furioso')}<h2 id="sh" tabindex="-1">Penitenza per ${esc(name(s.to))}</h2>${ic('x', 'close', 'Chiudi')}</div>
   ${q || s.fail ? '' : pick('Chi punisce?', 'from', S.players, s.from) + pick('Chi la riceve?', 'to', S.players.filter(p => p.id !== s.from), s.to)}
-  <article class="card cast ${flip.includes('c') ? 'flip' : ''} ${x && x.length > 62 ? 'long' : ''}"><header><h3>Castigo</h3>${q ? '' : `<span class="row"><button class="chg" data-a="own">${s.own ? 'Pesca dal mazzo' : 'Scrivi tu'}</button>${s.own ? '' : '<button class="chg" data-a="swapc">Cambia</button>'}</span>`}</header>
-  ${s.own && !q ? `<textarea class="in" id="own" maxlength="200" aria-label="Scrivi il castigo" placeholder="Scrivi il castigo che vuoi">${draft('own')}</textarea>` : `<p>${esc(x) || 'Il mazzo è vuoto: scrivi tu il castigo'}</p>`}</article>
-  <div class="row"><button class="btn w" data-a="refuse">${s.fail ? 'Rifiuta e salta' : 'Rifiuta'}${costs()}</button><button class="btn y" data-a="served">Castigo fatto</button></div>
-  ${q ? '' : '<button class="txt" data-a="later">Lascialo in sospeso</button>'}</div>`;
+  <article class="card cast ${flip.includes('c') ? 'flip' : ''} ${x && x.length > 62 ? 'long' : ''}"><header><h3>Penitenza</h3>${q ? '' : `<span class="row"><button class="chg" data-a="own">${s.own ? 'Pesca dal mazzo' : 'Scrivi tu'}</button>${s.own ? '' : '<button class="chg" data-a="swapc">Cambia</button>'}</span>`}</header>
+  ${s.own && !q ? `<textarea class="in" id="own" maxlength="200" aria-label="Scrivi la penitenza" placeholder="Scrivi la penitenza che vuoi">${draft('own')}</textarea>` : `<p>${esc(x) || 'Il mazzo è vuoto: scrivi tu la penitenza'}</p>`}</article>
+  <div class="row"><button class="btn w" data-a="refuse">${s.fail ? 'Rifiuta e salta' : 'Rifiuta'}${costs()}</button><button class="btn y" data-a="served">Penitenza fatta</button></div>
+  ${q ? '' : '<button class="txt" data-a="later">Lasciala in sospeso</button>'}</div>`;
 };
 
 let wasSheet = false, lastFocus = '';
@@ -240,7 +240,7 @@ const render = () => {
   const on = m.querySelector('.chips .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
   $('casa').hidden = !S.on;
   $('nav').hidden = !S.on;
-  $('nav').innerHTML = [['gioca', 'Gioca'], ['giocatori', 'Giocatori'], ['carte', 'Carte'], ['regole', 'Regole']].map(([k, l]) => `<button data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}${k === 'giocatori' && S.pending.length ? `<i aria-label="castighi in sospeso">${S.pending.length}</i>` : ''}</button>`).join('');
+  $('nav').innerHTML = [['gioca', 'Gioca'], ['giocatori', 'Giocatori'], ['carte', 'Carte'], ['regole', 'Regole']].map(([k, l]) => `<button data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}${k === 'giocatori' && S.pending.length ? `<i aria-label="penitenze in sospeso">${S.pending.length}</i>` : ''}</button>`).join('');
   const py = document.querySelector('.panel')?.scrollTop ?? 0;
   $('sheet').className = wasSheet && S.sheet ? 'still' : '';
   if (flip.includes('c')) $('sheet').className = '';
@@ -257,8 +257,8 @@ const render = () => {
 const openSheet = o => { S.sheet = {from: null, to: null, c: draw('c'), own: false, fail: false, pend: null, ...o}; flip = 'c'; delete S.drafts.own; };
 const sheetText = () => { const s = S.sheet; return s.pend ? S.pending.find(p => p.id === s.pend)?.x : s.own ? (S.drafts.own ?? '').trim() : text(s.c); };
 const closeSheet = done => { const s = S.sheet; if (s.pend && done) S.pending = S.pending.filter(p => p.id !== s.pend); S.sheet = null; delete S.drafts.own; if (s.fail && done) goTurn(after(S.turn)); };
-const needText = () => { if (sheetText()) return true; toast('Scrivi prima il castigo'); $('own')?.focus(); return false; };
-const by = s => s.from ? `, deciso da ${name(s.from)}` : '';
+const needText = () => { if (sheetText()) return true; toast('Scrivi prima la penitenza'); $('own')?.focus(); return false; };
+const by = s => s.from ? `, decisa da ${name(s.from)}` : '';
 const confirmTwice = (k, fn) => { if (armed === k) { armed = ''; act(fn); } else { armed = k; render(); setTimeout(() => { if (armed === k) { armed = ''; if (S.tab === 'regole' || !S.on) render(); } }, 3500); } };
 const reset = () => { S.players.forEach(p => { p.p = 0; p.c = 0; }); S.pending = []; S.log = []; S.sheet = null; S.tab = 'gioca'; goTurn(S.players[0].id); };
 const findCard = id => ['s', 't', 'c'].map(t => S.mine[t].find(c => c.id === id)).find(Boolean);
@@ -297,13 +297,13 @@ const A = {
   own() { act(() => { S.sheet.own = !S.sheet.own; }); if (S.sheet.own) $('own')?.focus(); },
   swapc() { flip = 'c'; act(() => { S.sheet.c = draw('c', S.sheet.c); }); },
   close() { act(() => closeSheet(false)); },
-  served() { if (!needText()) return; const n = name(S.sheet.to); act(() => { const s = S.sheet; P(s.to).c++; note(`${n} sconta il castigo${by(s)}: ${sheetText()}`); closeSheet(true); }); toast(`${n} ha pagato`); },
+  served() { if (!needText()) return; const n = name(S.sheet.to); act(() => { const s = S.sheet; P(s.to).c++; note(`${n} sconta la penitenza${by(s)}: ${sheetText()}`); closeSheet(true); }); toast(`${n} ha pagato`); },
   refuse() {
     if (!needText()) return; const id = S.sheet.to, n = name(id);
-    act(() => { const s = S.sheet; penalty(P(s.to)); note(`${n} rifiuta il castigo${by(s)}: ${sheetText()}`); closeSheet(true); });
+    act(() => { const s = S.sheet; penalty(P(s.to)); note(`${n} rifiuta la penitenza${by(s)}: ${sheetText()}`); closeSheet(true); });
     toast(refuseRule() === 'niente' ? `${n} ha rifiutato` : `${n} resta a ${pts(P(id).p)}`);
   },
-  later() { if (!needText()) return; act(() => { const s = S.sheet; S.pending.push({id: newId('q'), from: s.from, to: s.to, x: sheetText()}); closeSheet(true); }); toast('In sospeso: lo trovi in Giocatori'); },
+  later() { if (!needText()) return; act(() => { const s = S.sheet; S.pending.push({id: newId('q'), from: s.from, to: s.to, x: sheetText()}); closeSheet(true); }); toast('In sospeso: la trovi in Giocatori'); },
   again() { S.phase === 'win' && S.tab === 'gioca' ? act(reset) : confirmTwice('again', reset); },
   endless() { act(() => { S.rules.goal = 0; goTurn(after(S.turn)); }); },
   deck(v) { S.deck = v; S.editing = null; save(); render(); },
@@ -351,7 +351,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'sheet') return A.close();
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const {a, v, d} = b.dataset; $('toast').textContent = '';
-  // "refuse" è sia il tasto del castigo sia l'impostazione, che porta un valore.
+  // "refuse" è sia il tasto della penitenza sia l'impostazione, che porta un valore.
   a === 'refuse' && v ? A.refuseRule(v) : A[a](v, d);
 });
 document.addEventListener('submit', e => { e.preventDefault(); F[e.target.dataset.f]?.(); });

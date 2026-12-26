@@ -85,7 +85,7 @@ textarea.in{min-height:92px;resize:vertical;line-height:1.35;display:block}
 .card header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
 .dare{transform:rotate(-1.2deg)}.dare h3{color:var(--rosa)}
 .twist{background:var(--giallo);transform:rotate(1.2deg);margin-top:-8px;padding-top:18px}
-.cast{background:var(--ink2);color:#fff}.cast h3{color:var(--giallo)}
+.cast{background:var(--ink2);color:#fff}.cast h3{color:var(--giallo);font-size:clamp(16px,4.7vw,20px)}.cast .chg{padding:0 clamp(9px,2.6vw,14px)}
 .back{place-content:center;align-items:center;border:8px solid #fff;color:#fff;background:var(--ink)}
 .back.twist{border-color:var(--giallo);color:var(--giallo)}
 .back svg{width:min(170px,44%);height:auto;fill:currentColor}
@@ -122,6 +122,7 @@ textarea.in{min-height:92px;resize:vertical;line-height:1.35;display:block}
 .log{padding:0;list-style:none;margin:0 auto}.log li{padding:9px 0;border-bottom:1px solid #f0c9d6;font-size:15px}
 .seg{display:flex;background:var(--velo);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1 1 0;min-height:44px;border-radius:11px;font-weight:600;padding:4px 6px;line-height:1.15}
+.seg [data-a=deck]{flex:1 1 auto}
 .seg [aria-pressed=true]{background:var(--ink);color:#fff}
 .set{display:grid;gap:8px;margin-bottom:18px!important}
 .set p{font-weight:600}
@@ -142,7 +143,7 @@ textarea.in{min-height:92px;resize:vertical;line-height:1.35;display:block}
 .steps li{background:var(--velo);border-radius:16px;padding:14px 16px}
 .steps b{font-weight:700}
 
-/* Pannello castigo */
+/* Pannello penitenza */
 #sheet:empty{display:none}
 #sheet{position:fixed;inset:0;background:rgb(43 7 24/.72);display:grid;align-items:end;justify-items:center;z-index:5}
 .panel{background:var(--rosa);width:100%;max-width:600px;max-height:calc(100% - var(--st) - 12px);overflow:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;padding:14px var(--sr) calc(18px + var(--sb)) var(--sl);display:grid;gap:12px;animation:su .22s ease-out}
