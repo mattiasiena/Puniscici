@@ -1,6 +1,6 @@
 // Tiene il gioco sul telefono. Prima la rete, poi la copia: così gli aggiornamenti arrivano da soli.
-const C = 'puniscimi-9';
-const F = ['./', 'index.html', 'style.css', 'carte.js', 'app.js', 'manifest.webmanifest', 'fonts/bowlby.woff2', 'fonts/rubik.woff2', 'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png'];
+const C = 'puniscimi-10';
+const F = ['./', 'index.html', 'style.css', 'carte.js', 'app.js', 'manifest.webmanifest', 'favicon.ico', 'fonts/bowlby.woff2', 'fonts/rubik.woff2', 'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('puniscimi-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
