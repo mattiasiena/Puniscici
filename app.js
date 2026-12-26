@@ -5,17 +5,22 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const KEY = 'puniscimi.v1';
 const TYPES = {s: 'Sfida', t: 'Twist', c: 'Castigo'};
 const PLUR = {s: 'Sfide', t: 'Twist', c: 'Castighi'};
+const MODES = {
+  classica: {n: 'Classica', d: 'Figuracce, balletti e un po\' di flirt', t: 'Papà ha un castigo per tutti', go: 'Siamo tutti maggiorenni, si gioca', packs: {base: true, hot: true, adult: false}},
+  adulti: {n: '+18', d: 'Confessioni bollenti, baci e provocazioni', t: 'Stasera papà chiude la porta', go: 'Siamo adulti e d\'accordo, si gioca', packs: {base: false, hot: true, adult: true}}
+};
 const PACKS = {
   base: ['Classico', 'Figuracce, balletti e imitazioni'],
   hot: ['Piccante', 'Flirt e confessioni, mai esplicito'],
+  adult: ['+18', 'Confessioni bollenti, baci e provocazioni'],
   drink: ['Brindisi', 'Carte con i sorsi: va bene anche l\'acqua']
 };
 
 // ---------- Stato ----------
 const fresh = () => ({
   v: 1, on: false, tab: 'gioca', players: [], turn: null, phase: 'draw', card: {s: null, t: null}, swaps: 0,
-  piles: {s: [], t: [], c: []}, packs: {base: true, hot: true, drink: false}, off: {}, edits: {}, mine: {s: [], t: [], c: []},
-  rules: {goal: 5, swaps: 3, refuse: 'zero'}, pending: [], log: [], sheet: null, deck: 's', editing: null, drafts: {}, seq: 1
+  piles: {s: [], t: [], c: []}, mode: 'classica', packs: {base: true, hot: true, adult: false, drink: false}, off: {}, edits: {}, mine: {s: [], t: [], c: []},
+  rules: {goal: 5, swaps: 3, refuse: 'zero', refuse18: 'niente'}, pending: [], log: [], sheet: null, deck: 's', editing: null, drafts: {}, seq: 1
 });
 let S = fresh(), hist = [], flip = '', timer = 0, left = 0, toastT = 0, audio = null, armed = '';
 
@@ -60,6 +65,9 @@ const ranked = () => [...S.players].sort((a, b) => b.p - a.p);
 const act = fn => { const before = JSON.stringify(S); fn(); if (JSON.stringify(S) !== before) { hist.push(before); if (hist.length > 40) hist.shift(); } save(); render(); };
 const toast = x => { $('toast').textContent = x; clearTimeout(toastT); toastT = setTimeout(() => $('toast').textContent = '', 2400); };
 const goTurn = id => { S.turn = id; S.phase = 'draw'; S.card = {s: null, t: null}; S.swaps = 0; stopTimer(); };
+// In +18 rifiutare non costa nulla, salvo che il gruppo scelga altro. Ogni modalità ricorda la sua regola.
+const refKey = () => S.mode === 'adulti' ? 'refuse18' : 'refuse';
+const refuseRule = () => S.rules[refKey()];
 const canSwap = () => S.rules.swaps === 0 || S.swaps < S.rules.swaps;
 
 const stopTimer = () => { clearInterval(timer); timer = 0; left = 0; };
@@ -78,9 +86,9 @@ const startTimer = () => {
 const BAFFI = '<svg viewBox="0 0 120 44" aria-hidden="true"><path d="M60 13C50-3 28 1 22 17 18 27 9 29 2 22 5 39 24 46 40 40 50 37 57 31 60 25 63 31 70 37 80 40 96 46 115 39 118 22 111 29 102 27 98 17 92 1 70-3 60 13Z"/></svg>';
 let nDad = 0;
 const dad = (m = 'serio') => {
-  const k = 'd' + nDad++, mad = m === 'furioso', ok = m === 'felice';
-  const brow = mad ? ['M112 104 158 124', 'M208 104 162 124'] : ok ? ['M110 104Q130 88 150 102', 'M170 102Q190 88 210 104'] : ['M110 106 152 113', 'M210 106 168 113'];
-  return `<svg viewBox="0 0 360 330" role="img" aria-label="${mad ? 'Papà furioso con la pantofola' : ok ? 'Papà sorridente' : 'Papà severo con la pantofola'}">
+  const k = 'd' + nDad++, mad = m === 'furioso', ok = m === 'felice', sly = m === 'malizioso';
+  const brow = sly ? ['M110 112 152 116', 'M168 98Q190 82 212 98'] : mad ? ['M112 104 158 124', 'M208 104 162 124'] : ok ? ['M110 104Q130 88 150 102', 'M170 102Q190 88 210 104'] : ['M110 106 152 113', 'M210 106 168 113'];
+  return `<svg viewBox="0 0 360 330" role="img" aria-label="${mad ? 'Papà furioso con la pantofola' : ok ? 'Papà sorridente' : sly ? 'Papà che alza un sopracciglio' : 'Papà severo con la pantofola'}">
   <defs><clipPath id="${k}h"><path d="M92 112C92 58 122 34 160 34s68 24 68 78c0 66-22 108-68 108s-68-42-68-108Z"/></clipPath>
   <clipPath id="${k}b"><path d="M22 330c0-66 42-92 104-104h68c62 12 104 38 104 104Z"/></clipPath></defs>
   <g clip-path="url(#${k}b)"><path fill="#451029" d="M0 200h360v130H0z"/><path fill="#2b0718" d="M196 200h130v130h-92Z"/>
@@ -91,11 +99,11 @@ const dad = (m = 'serio') => {
    <path fill="#2b0718" d="M84 128V20h152v108c-10-8-12-30-14-46-20 6-50-2-62-16-12 14-42 22-62 16-2 16-4 38-14 46Z"/>
    ${mad ? '<ellipse cx="112" cy="160" rx="17" ry="11" fill="#d81e5b" opacity=".45"/><ellipse cx="208" cy="160" rx="17" ry="11" fill="#d81e5b" opacity=".45"/>' : ''}</g>
   ${ok ? '<path d="M118 134q14-15 28 0M174 134q14-15 28 0" fill="none" stroke="#2b0718" stroke-width="7" stroke-linecap="round"/>'
-       : `<ellipse cx="132" cy="134" rx="17" ry="${mad ? 11 : 13}" fill="#fff"/><ellipse cx="188" cy="134" rx="17" ry="${mad ? 11 : 13}" fill="#fff"/><circle cx="136" cy="135" r="7" fill="#2b0718"/><circle cx="184" cy="135" r="7" fill="#2b0718"/>`}
+       : `<ellipse cx="132" cy="134" rx="17" ry="${mad ? 11 : 13}" fill="#fff"/><ellipse cx="188" cy="134" rx="17" ry="${mad ? 11 : 13}" fill="#fff"/><circle cx="136" cy="135" r="7" fill="#2b0718"/><circle cx="184" cy="135" r="7" fill="#2b0718"/>${sly ? '<path d="M114 133a18 14 0 0 1 36 0Z" fill="#e79c74"/>' : ''}`}
   <g fill="none" stroke="#ffcf33" stroke-width="6"><rect x="105" y="113" width="50" height="42" rx="15"/><rect x="165" y="113" width="50" height="42" rx="15"/><path d="M155 128q5-5 10 0"/></g>
   <path d="${brow[0]}" fill="none" stroke="#2b0718" stroke-width="12" stroke-linecap="round"/><path d="${brow[1]}" fill="none" stroke="#2b0718" stroke-width="12" stroke-linecap="round"/>
   <path fill="#e08d66" d="M150 142c-8 16-10 24 0 28h20c10-4 8-12 0-28-6-6-14-6-20 0Z"/>
-  ${ok ? '<path d="M136 190q24 26 48 0Z" fill="#7a1033"/><path d="M142 193h36l-5 5h-26Z" fill="#fff"/>' : mad ? '<path d="M138 206q22-20 44 0l-3 6h-38Z" fill="#7a1033"/><path d="M144 201q16-9 32 0v3h-32Z" fill="#fff"/>' : '<path d="M146 204h28" stroke="#7a1033" stroke-width="6" stroke-linecap="round"/>'}
+  ${ok ? '<path d="M136 190q24 26 48 0Z" fill="#7a1033"/><path d="M142 193h36l-5 5h-26Z" fill="#fff"/>' : mad ? '<path d="M138 206q22-20 44 0l-3 6h-38Z" fill="#7a1033"/><path d="M144 201q16-9 32 0v3h-32Z" fill="#fff"/>' : sly ? '<path d="M144 203q20 8 34-7" fill="none" stroke="#7a1033" stroke-width="6" stroke-linecap="round"/>' : '<path d="M146 204h28" stroke="#7a1033" stroke-width="6" stroke-linecap="round"/>'}
   <g transform="translate(98 162) scale(1.034)" fill="#2b0718"><path d="M60 13C50-3 28 1 22 17 18 27 9 29 2 22 5 39 24 46 40 40 50 37 57 31 60 25 63 31 70 37 80 40 96 46 115 39 118 22 111 29 102 27 98 17 92 1 70-3 60 13Z"/></g>
   <g class="${mad ? 'swing' : ''}">
    <path fill="#451029" d="M262 330c-8-46 4-76 18-98l44 14c0 34-4 60-8 84Z"/><path fill="#fff" d="m276 222 52 14-5 20-52-14Z"/>
@@ -123,10 +131,11 @@ const seg = (a, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button 
 const addForm = () => `<form class="add" data-f="addp"><input class="in" id="newp" maxlength="24" placeholder="Nome del giocatore" aria-label="Nome del giocatore" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${draft('newp')}"><button class="btn s">Aggiungi</button></form>`;
 
 // ---------- Schermate ----------
-const home = () => `<div class="home"><section class="hero"><h2>Papà ha un castigo per tutti</h2>${dad('serio')}</section>
-  <section class="setup"><div><h3>Chi gioca stasera?</h3>${addForm()}
+const modeBtns = () => Object.entries(MODES).map(([k, m]) => `<button data-a="mode" data-v="${k}" aria-pressed="${S.mode === k}"><b>${m.n}</b><span>${m.d}</span></button>`).join('');
+const home = () => `<div class="home"><section class="hero"><h2>${MODES[S.mode].t}</h2>${dad(S.mode === 'adulti' ? 'malizioso' : 'serio')}</section>
+  <section class="setup"><div><h3>Modalità</h3><div class="mode" role="group" aria-label="Modalità di gioco">${modeBtns()}</div><h3>Chi gioca stasera?</h3>${addForm()}
   <ul class="pl">${S.players.map(p => `<li><input id="n-${p.id}" data-ren="${p.id}" maxlength="24" value="${esc(p.n)}" aria-label="Nome di ${esc(p.n)}">${ic('x', 'delp', 'Togli ' + p.n, `data-v="${p.id}"`)}</li>`).join('')}</ul>
-  <button class="btn y go" data-a="start" ${S.players.length < 2 ? 'disabled' : ''}>Siamo tutti maggiorenni, si gioca</button>
+  <button class="btn y go" data-a="start" ${S.players.length < 2 ? 'disabled' : ''}>${MODES[S.mode].go}</button>
   <p class="hint">${S.players.length < 2 ? 'Servono almeno 2 giocatori, fino a 20. ' : ''}Basta un telefono da passarsi. Ogni carta si può cambiare o rifiutare.</p></div></section></div>`;
 
 const cardBox = (t, cls) => {
@@ -187,12 +196,13 @@ const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
   <li><b>Pesca.</b> A ogni turno prendi una Sfida e un Twist, e falli nello stesso momento.</li>
   <li><b>Ce la fai?</b> Prendi 1 punto.</li>
   <li><b>Non ce la fai o non vuoi?</b> Ti tocca un Castigo.</li>
-  <li><b>Rifiuti anche il Castigo?</b> Chi rifiuta ${REF[S.rules.refuse]}.</li>
+  <li><b>Rifiuti anche il Castigo?</b> Chi rifiuta ${REF[refuseRule()]}.</li>
   <li><b>In più, in questa app:</b> puoi cambiare le carte che non ti piacciono, punire un altro giocatore quando vuoi e lasciare un castigo in sospeso per dopo.</li></ol>
   <h3>Impostazioni</h3>
+  <div class="set"><p>Modalità</p>${seg('mode', Object.entries(MODES).map(([k, m]) => [k, m.n]), S.mode)}</div>
   <div class="set"><p>Punti per vincere</p>${seg('goal', [[3, '3'], [5, '5'], [10, '10'], [0, 'Senza fine']], S.rules.goal)}</div>
   <div class="set"><p>Cambi di carta per turno</p>${seg('swaps', [[1, '1'], [3, '3'], [5, '5'], [0, 'Illimitati']], S.rules.swaps)}</div>
-  <div class="set"><p>Chi rifiuta un castigo</p>${seg('refuse', [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']], S.rules.refuse)}</div>
+  <div class="set"><p>Chi rifiuta un castigo</p>${seg('refuse', [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']], refuseRule())}</div>
   <h3>Partita</h3><div class="row"><button class="btn s" data-a="again">${armed === 'again' ? 'Sicuro? Tocca ancora' : 'Azzera i punti e ricomincia'}</button><button class="btn s o" data-a="quit">${armed === 'quit' ? 'Sicuro? Tocca ancora' : 'Torna alla schermata iniziale'}</button></div>
   <p class="hint" style="margin-top:22px">Gioco non ufficiale ispirato alla meccanica di «Punish Me, Daddy»; i testi delle carte sono originali. Solo per maggiorenni: nessuno è mai obbligato a fare nulla.</p></div>`;
 
@@ -205,7 +215,7 @@ const sheet = () => {
   ${q || s.fail ? '' : pick('Chi punisce?', 'from', S.players, s.from) + pick('Chi la riceve?', 'to', S.players.filter(p => p.id !== s.from), s.to)}
   <article class="card cast ${flip.includes('c') ? 'flip' : ''} ${x && x.length > 62 ? 'long' : ''}"><header><h3>Castigo</h3>${q ? '' : `<span class="row"><button class="chg" data-a="own">${s.own ? 'Pesca dal mazzo' : 'Scrivi tu'}</button>${s.own ? '' : '<button class="chg" data-a="swapc">Cambia</button>'}</span>`}</header>
   ${s.own && !q ? `<textarea class="in" id="own" maxlength="200" aria-label="Scrivi il castigo" placeholder="Scrivi il castigo che vuoi">${draft('own')}</textarea>` : `<p>${esc(x) || 'Il mazzo è vuoto: scrivi tu il castigo'}</p>`}</article>
-  <div class="row"><button class="btn w" data-a="refuse">Rifiuta${{zero: ', va a zero', uno: ', −1 punto', niente: ''}[S.rules.refuse]}</button><button class="btn y" data-a="served">Castigo fatto</button></div>
+  <div class="row"><button class="btn w" data-a="refuse">Rifiuta${{zero: ', va a zero', uno: ', −1 punto', niente: ''}[refuseRule()]}</button><button class="btn y" data-a="served">Castigo fatto</button></div>
   ${q ? '' : '<button class="txt" data-a="later">Lascialo in sospeso</button>'}</div>`;
 };
 
@@ -216,6 +226,8 @@ const render = () => {
   const m = $('main'), y = m.scrollTop, view = S.on ? S.tab : 'home', same = m.dataset.view === view;
   const f = document.activeElement?.id, sel = f && 'selectionStart' in document.activeElement ? document.activeElement.selectionStart : null;
   m.innerHTML = {home, gioca: play, giocatori: people, carte: deck, regole: rules}[view]();
+  document.documentElement.dataset.mode = S.mode;
+  document.querySelector('meta[name=theme-color]').content = S.mode === 'adulti' ? '#8f0d33' : '#d81e5b';
   m.dataset.view = view; m.scrollTop = same ? y : 0;
   const on = m.querySelector('.chips .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
   $('undo').hidden = !hist.length;
@@ -278,8 +290,8 @@ const A = {
   served() { if (!needText()) return; const n = name(S.sheet.to); act(() => { const s = S.sheet; P(s.to).c++; note(`${n} sconta il castigo${by(s)}: ${sheetText()}`); closeSheet(true); }); toast(`${n} ha pagato`); },
   refuse() {
     if (!needText()) return; const id = S.sheet.to, n = name(id);
-    act(() => { const s = S.sheet, p = P(s.to), r = S.rules.refuse; if (r === 'zero') p.p = 0; if (r === 'uno') p.p = Math.max(0, p.p - 1); note(`${n} rifiuta il castigo${by(s)}: ${sheetText()}`); closeSheet(true); });
-    toast(S.rules.refuse === 'niente' ? `${n} ha rifiutato` : `${n} resta a ${pts(P(id).p)}`);
+    act(() => { const s = S.sheet, p = P(s.to), r = refuseRule(); if (r === 'zero') p.p = 0; if (r === 'uno') p.p = Math.max(0, p.p - 1); note(`${n} rifiuta il castigo${by(s)}: ${sheetText()}`); closeSheet(true); });
+    toast(refuseRule() === 'niente' ? `${n} ha rifiutato` : `${n} resta a ${pts(P(id).p)}`);
   },
   later() { if (!needText()) return; act(() => { const s = S.sheet; S.pending.push({id: newId('q'), from: s.from, to: s.to, x: sheetText()}); closeSheet(true); }); toast('In sospeso: lo trovi in Giocatori'); },
   again() { S.phase === 'win' && S.tab === 'gioca' ? act(reset) : confirmTwice('again', reset); },
@@ -300,9 +312,10 @@ const A = {
     const x = S.mine[S.deck].map(c => c.x).join('\n');
     try { await navigator.clipboard.writeText(x); toast('Carte copiate'); } catch (e) { act(() => { S.drafts.newc = x; }); $('newc').select(); toast('Seleziona e copia il testo dal riquadro'); }
   },
+  mode(v) { if (v !== S.mode) act(() => { S.mode = v; Object.assign(S.packs, MODES[v].packs); }); },
   goal(v) { act(() => { S.rules.goal = +v; if (S.phase === 'win') goTurn(after(S.turn)); }); },
   swaps(v) { act(() => { S.rules.swaps = +v; }); },
-  refuseRule(v) { act(() => { S.rules.refuse = v; }); }
+  refuseRule(v) { act(() => { S.rules[refKey()] = v; }); }
 };
 
 const F = {
