@@ -20,7 +20,7 @@ const PACKS = {
 const fresh = () => ({
   v: 1, on: false, tab: 'gioca', players: [], turn: null, phase: 'draw', card: {s: null, t: null}, swaps: 0,
   piles: {s: [], t: [], c: []}, mode: 'classica', packs: {base: true, hot: true, adult: false, drink: false}, off: {}, edits: {}, mine: {s: [], t: [], c: []},
-  rules: {goal: 5, swaps: 3, refuse: 'zero', refuse18: 'niente'}, pending: [], log: [], sheet: null, deck: 's', editing: null, drafts: {}, seq: 1
+  rules: {goal: 5, swaps: 3, refuse: 'uno', refuse18: 'uno'}, rv: 2, pending: [], log: [], sheet: null, deck: 's', editing: null, drafts: {}, seq: 1
 });
 let S = fresh(), flip = '', timer = 0, left = 0, toastT = 0, audio = null, armed = '';
 
@@ -30,6 +30,8 @@ const load = d => {
   const f = fresh();
   S = {...f, ...d};
   for (const k of ['packs', 'rules', 'piles', 'mine', 'card']) S[k] = {...f[k], ...d[k]};
+  // Partite salvate con le regole di prima (a zero, o niente in +18): passano alla nuova, meno un punto.
+  if (d.rv !== 2) { S.rules.refuse = S.rules.refuse18 = 'uno'; S.rv = 2; }
 };
 const newId = p => p + (S.seq++) + Date.now().toString(36);
 
@@ -65,9 +67,11 @@ const ranked = () => [...S.players].sort((a, b) => b.p - a.p);
 const act = fn => { fn(); save(); render(); };
 const toast = x => { $('toast').textContent = x; clearTimeout(toastT); toastT = setTimeout(() => $('toast').textContent = '', 2400); };
 const goTurn = id => { S.turn = id; S.phase = 'draw'; S.card = {s: null, t: null}; S.swaps = 0; stopTimer(); };
-// In +18 rifiutare non costa nulla, salvo che il gruppo scelga altro. Ogni modalità ricorda la sua regola.
+// Penalità per chi rifiuta un castigo o salta il turno. Ogni modalità ricorda la sua regola.
 const refKey = () => S.mode === 'adulti' ? 'refuse18' : 'refuse';
 const refuseRule = () => S.rules[refKey()];
+const penalty = p => { const r = refuseRule(); p.p = r === 'zero' ? 0 : r === 'uno' ? Math.max(0, p.p - 1) : p.p; };
+const costs = () => ({zero: ', va a zero', uno: ', −1\u00a0punto', niente: ''}[refuseRule()]);
 const canSwap = () => S.rules.swaps === 0 || S.swaps < S.rules.swaps;
 
 const stopTimer = () => { clearInterval(timer); timer = 0; left = 0; };
@@ -162,7 +166,7 @@ const play = () => {
     const rest = S.rules.swaps ? S.rules.swaps - S.swaps : 0;
     body = `${chips()}<div class="who"><h2>Tocca a ${esc(p.n)}</h2>${d ? '' : `<button class="btn s" id="timer" data-a="timer">${left ? `${left} s, ferma` : '30 secondi'}</button>`}</div>
       <div class="deck">${d ? `<div class="card dare back">${BAFFI}<h3>Sfida</h3></div><div class="card twist back">${BAFFI}<h3>Twist</h3></div>` : cardBox('s', 'dare') + cardBox('t', 'twist')}</div>
-      ${d ? `<button class="btn y" data-a="draw">Pesca le carte</button><div class="row"><button class="btn s o" data-a="next">Salta il turno</button><button class="btn s" data-a="punish">Punisci qualcuno</button></div>`
+      ${d ? `<button class="btn y" data-a="draw">Pesca le carte</button><div class="row"><button class="btn s o" data-a="skip">Salta il turno${costs()}</button><button class="btn s" data-a="punish">Punisci qualcuno</button></div>`
           : `<div class="row"><button class="btn w" data-a="fail">Non ce la faccio</button><button class="btn y" data-a="ok">Fatto, +1 punto</button></div>
              <div class="row"><button class="btn s" data-a="punish">Punisci qualcuno</button></div>
              ${S.rules.swaps ? `<p style="text-align:center">${rest ? `Puoi cambiare ancora ${rest} ${rest === 1 ? 'carta' : 'carte'}` : 'Cambi finiti per questo turno'}</p>` : ''}`}`;
@@ -194,18 +198,18 @@ const deck = () => `<div class="white"><h2>Carte</h2><div>${seg('deck', Object.k
   <h3>Mazzi in gioco</h3><div>${Object.entries(PACKS).map(([k, v]) => sw(S.packs[k], 'pack', k, v[0], v[1])).join('')}</div>
   <h3>Tutte le carte</h3><input class="in" id="q" type="search" placeholder="Cerca una carta" aria-label="Cerca una carta" value="${draft('q')}"><ul class="cl" id="cl">${cardList()}</ul></div>`;
 
-const REF = {zero: 'perde tutti i punti e riparte da zero', uno: 'perde un punto', niente: 'non perde punti'};
+const REF = {zero: 'Perdi tutti i punti e riparti da zero', uno: 'Perdi 1 punto, ma non scendi mai sotto zero', niente: 'Non perdi punti'};
 const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
   <li><b>Pesca.</b> A ogni turno prendi una Sfida e un Twist, e falli nello stesso momento.</li>
   <li><b>Ce la fai?</b> Prendi 1 punto.</li>
   <li><b>Non ce la fai o non vuoi?</b> Ti tocca un Castigo.</li>
-  <li><b>Rifiuti anche il Castigo?</b> Chi rifiuta ${REF[refuseRule()]}.</li>
+  <li><b>Rifiuti il Castigo o salti il turno?</b> ${REF[refuseRule()]}.</li>
   <li><b>In più, in questa app:</b> puoi cambiare le carte che non ti piacciono, punire un altro giocatore quando vuoi e lasciare un castigo in sospeso per dopo.</li></ol>
   <h3>Impostazioni</h3>
   <div class="set"><p>Modalità</p>${seg('mode', Object.entries(MODES).map(([k, m]) => [k, m.n]), S.mode)}</div>
   <div class="set"><p>Punti per vincere</p>${seg('goal', [[3, '3'], [5, '5'], [10, '10'], [0, 'Senza fine']], S.rules.goal)}</div>
   <div class="set"><p>Cambi di carta per turno</p>${seg('swaps', [[1, '1'], [3, '3'], [5, '5'], [0, 'Illimitati']], S.rules.swaps)}</div>
-  <div class="set"><p>Chi rifiuta un castigo</p>${seg('refuse', [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']], refuseRule())}</div>
+  <div class="set"><p>Chi rifiuta un castigo o salta il turno</p>${seg('refuse', [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']], refuseRule())}</div>
   <h3>Partita</h3><div class="row"><button class="btn s" data-a="again">${armed === 'again' ? 'Sicuro? Tocca ancora' : 'Azzera i punti e ricomincia'}</button><button class="btn s o" data-a="home">Torna alla schermata iniziale</button></div>
   <p class="hint" style="margin-top:22px">Gioco non ufficiale ispirato alla meccanica di «Punish Me, Daddy»; i testi delle carte sono originali. Solo per maggiorenni: nessuno è mai obbligato a fare nulla.</p></div>`;
 
@@ -218,7 +222,7 @@ const sheet = () => {
   ${q || s.fail ? '' : pick('Chi punisce?', 'from', S.players, s.from) + pick('Chi la riceve?', 'to', S.players.filter(p => p.id !== s.from), s.to)}
   <article class="card cast ${flip.includes('c') ? 'flip' : ''} ${x && x.length > 62 ? 'long' : ''}"><header><h3>Castigo</h3>${q ? '' : `<span class="row"><button class="chg" data-a="own">${s.own ? 'Pesca dal mazzo' : 'Scrivi tu'}</button>${s.own ? '' : '<button class="chg" data-a="swapc">Cambia</button>'}</span>`}</header>
   ${s.own && !q ? `<textarea class="in" id="own" maxlength="200" aria-label="Scrivi il castigo" placeholder="Scrivi il castigo che vuoi">${draft('own')}</textarea>` : `<p>${esc(x) || 'Il mazzo è vuoto: scrivi tu il castigo'}</p>`}</article>
-  <div class="row"><button class="btn w" data-a="refuse">Rifiuta${{zero: ', va a zero', uno: ', −1 punto', niente: ''}[refuseRule()]}</button><button class="btn y" data-a="served">Castigo fatto</button></div>
+  <div class="row"><button class="btn w" data-a="refuse">${s.fail ? 'Rifiuta e salta' : 'Rifiuta'}${costs()}</button><button class="btn y" data-a="served">Castigo fatto</button></div>
   ${q ? '' : '<button class="txt" data-a="later">Lascialo in sospeso</button>'}</div>`;
 };
 
@@ -285,6 +289,7 @@ const A = {
   },
   fail() { stopTimer(); act(() => openSheet({to: S.turn, fail: true})); },
   next() { act(() => goTurn(after(S.turn))); },
+  skip() { const id = S.turn; act(() => { penalty(P(id)); note(`${name(id)} salta il turno`); goTurn(after(id)); }); toast(refuseRule() === 'niente' ? `${name(id)} salta il turno` : `${name(id)} salta: resta a ${pts(P(id).p)}`); },
   punish(v) { act(() => { const from = v && v === S.turn ? other(v) : S.turn; openSheet({from, to: v || after(S.turn)}); }); },
   openp(v) { act(() => openSheet({to: S.pending.find(p => p.id === v).to, from: S.pending.find(p => p.id === v).from, pend: v})); },
   from(v) { act(() => { S.sheet.from = v; if (S.sheet.to === v) S.sheet.to = after(v); }); },
@@ -295,7 +300,7 @@ const A = {
   served() { if (!needText()) return; const n = name(S.sheet.to); act(() => { const s = S.sheet; P(s.to).c++; note(`${n} sconta il castigo${by(s)}: ${sheetText()}`); closeSheet(true); }); toast(`${n} ha pagato`); },
   refuse() {
     if (!needText()) return; const id = S.sheet.to, n = name(id);
-    act(() => { const s = S.sheet, p = P(s.to), r = refuseRule(); if (r === 'zero') p.p = 0; if (r === 'uno') p.p = Math.max(0, p.p - 1); note(`${n} rifiuta il castigo${by(s)}: ${sheetText()}`); closeSheet(true); });
+    act(() => { const s = S.sheet; penalty(P(s.to)); note(`${n} rifiuta il castigo${by(s)}: ${sheetText()}`); closeSheet(true); });
     toast(refuseRule() === 'niente' ? `${n} ha rifiutato` : `${n} resta a ${pts(P(id).p)}`);
   },
   later() { if (!needText()) return; act(() => { const s = S.sheet; S.pending.push({id: newId('q'), from: s.from, to: s.to, x: sheetText()}); closeSheet(true); }); toast('In sospeso: lo trovi in Giocatori'); },
