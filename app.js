@@ -211,7 +211,7 @@ const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
   <div class="set"><p>Cambi di carta per turno</p>${seg('swaps', [[1, '1'], [3, '3'], [5, '5'], [0, 'Illimitati']], S.rules.swaps)}</div>
   <div class="set"><p>Chi rifiuta un castigo o salta il turno</p>${seg('refuse', [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']], refuseRule())}</div>
   <h3>Partita</h3><div class="row"><button class="btn s" data-a="again">${armed === 'again' ? 'Sicuro? Tocca ancora' : 'Azzera i punti e ricomincia'}</button><button class="btn s o" data-a="home">Torna alla schermata iniziale</button></div>
-  <p class="hint" style="margin-top:22px">Gioco non ufficiale ispirato alla meccanica di «Punish Me, Daddy»; i testi delle carte sono originali. Solo per maggiorenni: nessuno è mai obbligato a fare nulla.</p></div>`;
+  <p class="hint" style="margin-top:22px">Solo per maggiorenni: nessuno è mai obbligato a fare nulla.</p></div>`;
 
 const sheet = () => {
   const s = S.sheet; if (!s) return '';
