@@ -3,6 +3,7 @@
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'puniscimi.v1';
+const MAXP = 25; // giocatori al massimo
 const TYPES = {s: 'Sfida', t: 'Snag', c: 'Penitenza'};
 const PLUR = {s: 'Sfide', t: 'Snag', c: 'Penitenze'};
 const MODES = {
@@ -145,7 +146,7 @@ const home = () => `<div class="home"><section class="hero"><h2>${MODES[S.mode].
   <ul class="pl">${S.players.map(p => `<li><input id="n-${p.id}" data-ren="${p.id}" maxlength="24" value="${esc(p.n)}" aria-label="Nome di ${esc(p.n)}">${ic('x', 'delp', 'Togli ' + p.n, `data-v="${p.id}"`)}</li>`).join('')}</ul>
   <button class="btn y go" data-a="start" ${S.players.length < 2 ? 'disabled' : ''}>${paused() ? MODES[S.mode].re : MODES[S.mode].go}</button>
   ${paused() ? `<button class="btn s o go" data-a="nuova" ${S.players.length < 2 ? 'disabled' : ''}>${armed === 'nuova' ? 'Sicuro? Tocca ancora' : 'Nuova partita, punti a zero'}</button>` : ''}
-  <p class="hint">${S.players.length < 2 ? 'Servono almeno 2 giocatori, fino a 20. ' : ''}Basta un telefono da passarsi. Ogni carta si può cambiare o rifiutare.</p></div></section></div>`;
+  <p class="hint">${S.players.length < 2 ? 'Servono almeno 2 giocatori, fino a ' + MAXP + '. ' : ''}Basta un telefono da passarsi. Ogni carta si può cambiare o rifiutare.</p></div></section></div>`;
 
 const cardBox = (t, cls) => {
   const id = S.card[t], x = text(id);
@@ -223,7 +224,7 @@ const sheet = () => {
   const q = s.pend && S.pending.find(p => p.id === s.pend), x = q ? q.x : s.own ? null : text(s.c);
   const pick = (label, a, list, cur) => `<div class="pick"><p>${label}</p><div>${list.map(p => `<button data-a="${a}" data-v="${p.id}" aria-pressed="${p.id === cur}">${esc(p.n)}</button>`).join('')}</div></div>`;
   return `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
-  <div class="ph">${dad('furioso')}<h2 id="sh" tabindex="-1">Penitenza per ${esc(name(s.to))}</h2>${ic('x', 'close', 'Chiudi')}</div>
+  <div class="ph">${dad('furioso')}<h2 id="sh" tabindex="-1" class="${name(s.to).length > 10 ? 'lungo' : ''}">Penitenza per ${esc(name(s.to))}</h2>${ic('x', 'close', 'Chiudi')}</div>
   ${q || s.fail ? '' : pick('Chi punisce?', 'from', S.players, s.from) + pick('Chi la riceve?', 'to', S.players.filter(p => p.id !== s.from), s.to)}
   <article class="card cast ${flip.includes('c') ? 'flip' : ''} ${x && x.length > 62 ? 'long' : ''}"><header><h3>Penitenza</h3>${q ? '' : `<span class="row"><button class="chg" data-a="own">${s.own ? 'Pesca dal mazzo' : 'Scrivi tu'}</button>${s.own ? '' : '<button class="chg" data-a="swapc">Cambia</button>'}</span>`}</header>
   ${s.own && !q ? `<textarea class="in" id="own" maxlength="200" aria-label="Scrivi la penitenza" placeholder="Scrivi la penitenza che vuoi">${draft('own')}</textarea>` : `<p>${esc(x) || 'Il mazzo è vuoto: scrivi tu la penitenza'}</p>`}</article>
@@ -246,12 +247,16 @@ const render = () => {
   $('casa').hidden = !S.on;
   $('nav').hidden = !S.on;
   $('nav').innerHTML = [['gioca', 'Gioca'], ['giocatori', 'Giocatori'], ['carte', 'Carte'], ['regole', 'Regole']].map(([k, l]) => `<button data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}${k === 'giocatori' && S.pending.length ? `<i aria-label="penitenze in sospeso">${S.pending.length}</i>` : ''}</button>`).join('');
-  const py = document.querySelector('.panel')?.scrollTop ?? 0;
+  const py = document.querySelector('.panel')?.scrollTop ?? 0, ly = [...document.querySelectorAll('.pick div')].map(l => l.scrollTop);
   $('sheet').className = wasSheet && S.sheet ? 'still' : '';
   if (flip.includes('c')) $('sheet').className = '';
   $('sheet').innerHTML = sheet();
   const pn = document.querySelector('.panel');
   if (pn && wasSheet) { pn.style.animation = 'none'; pn.scrollTop = py; }
+  document.querySelectorAll('.pick div').forEach((l, i) => {
+    const c = l.querySelector('[aria-pressed=true]'); l.scrollTop = ly[i] ?? 0;
+    if (c && (c.offsetTop < l.scrollTop || c.offsetTop + c.offsetHeight > l.scrollTop + l.clientHeight)) l.scrollTop = c.offsetTop - 46;
+  });
   $('app').inert = !!S.sheet;
   if (S.sheet && !wasSheet) $('sh')?.focus({preventScroll: true});
   else if (f && $(f)) { $(f).focus({preventScroll: true}); if (sel !== null) try { $(f).setSelectionRange(sel, sel); } catch (e) { /* campo senza cursore */ } }
@@ -336,7 +341,7 @@ const F = {
   addp() {
     const i = $('newp'), n = i.value.trim().replace(/\s+/g, ' ');
     if (!n) return i.focus();
-    if (S.players.length >= 20) return toast('Siete già in 20, il massimo');
+    if (S.players.length >= MAXP) return toast(`Siete già in ${MAXP}, il massimo`);
     if (S.players.some(p => p.n.toLowerCase() === n.toLowerCase())) return toast(`${n} c'è già: usa un altro nome`);
     delete S.drafts.newp; i.value = '';
     act(() => { S.players.push({id: newId('p'), n, p: 0, c: 0}); if (S.on) note(`${n} entra in partita`); });
