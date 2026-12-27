@@ -236,7 +236,7 @@ let wasSheet = false, lastFocus = '';
 const render = () => {
   if (S.on && S.players.length < 2) { S.on = false; S.sheet = null; }
   if (S.on && !P(S.turn)) goTurn(S.players[0].id);
-  const m = $('main'), y = m.scrollTop, view = S.on ? S.tab : 'home', same = m.dataset.view === view;
+  const m = $('main'), y = m.scrollTop, view = S.on ? S.tab : 'home', same = m.dataset.view === view, ry = m.querySelector('.side .rank')?.scrollTop;
   const f = document.activeElement?.id, sel = f && 'selectionStart' in document.activeElement ? document.activeElement.selectionStart : null;
   m.innerHTML = {home, gioca: play, giocatori: people, carte: deck, regole: rules}[view]();
   document.documentElement.dataset.mode = S.mode;
@@ -244,6 +244,10 @@ const render = () => {
   document.querySelector('meta[name=theme-color]').content = S.mode === 'adulti' ? '#8f0d33' : '#d81e5b';
   m.dataset.view = view; m.scrollTop = same ? y : 0;
   const on = m.querySelector('.chips .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
+  // Classifica con tanti nomi: resta dov'era, ma a ogni nuovo turno porta in vista chi gioca.
+  const rk = m.querySelector('.side .rank'), me = rk?.querySelector('.on');
+  if (rk) { rk.scrollTop = ry ?? 0; if (me && (ry === undefined || m.dataset.turn !== S.turn)) rk.scrollTop = me.offsetTop - (rk.clientHeight - me.offsetHeight) / 2; }
+  m.dataset.turn = S.turn;
   $('casa').hidden = !S.on;
   $('nav').hidden = !S.on;
   $('nav').innerHTML = [['gioca', 'Gioca'], ['giocatori', 'Giocatori'], ['carte', 'Carte'], ['regole', 'Regole']].map(([k, l]) => `<button data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}${k === 'giocatori' && S.pending.length ? `<i aria-label="penitenze in sospeso">${S.pending.length}</i>` : ''}</button>`).join('');

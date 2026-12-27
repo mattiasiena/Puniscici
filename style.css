@@ -168,7 +168,13 @@ textarea.in{min-height:92px;resize:vertical;line-height:1.35;display:block}
 
 @media(min-width:860px){
   .play.two{grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:28px;align-items:start}
-  .play.two .side{display:block;padding:14px var(--sr) 20px 0}.side h3{font-size:22px;margin-bottom:12px}
+  /* La classifica non allunga la pagina: prende l'altezza delle carte e i nomi scorrono dentro */
+  .play.two .side{display:flex;flex-direction:column;align-self:stretch;contain:size;padding:14px var(--sr) 20px 0}.side h3{font-size:22px;margin-bottom:12px}
+  .side .rank{position:relative;flex:0 1 auto;min-height:0;overflow-y:auto;border-radius:14px}
+  .side .rank::-webkit-scrollbar{width:22px}
+  .side .rank::-webkit-scrollbar-track{background:var(--rosa2);background-clip:padding-box;border:solid transparent;border-width:0 6px;border-radius:11px/5px}
+  .side .rank::-webkit-scrollbar-thumb{background:var(--giallo);background-clip:padding-box;border:solid transparent;border-width:0 6px;border-radius:11px/5px;min-height:44px}
+  @supports not selector(::-webkit-scrollbar){.side .rank{scrollbar-color:var(--giallo) var(--rosa2);padding-right:10px}}
   .play.two .chips{display:none}
   .home{grid-template-columns:1.1fr 1fr;grid-template-rows:1fr}
   .hero{align-content:end;padding-top:20px}.hero svg{width:min(430px,38vw)}.hero h2{font-size:52px}
