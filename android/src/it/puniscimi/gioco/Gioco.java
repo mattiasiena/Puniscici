@@ -1,6 +1,9 @@
 package it.puniscimi.gioco;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.*;
@@ -30,7 +33,12 @@ public class Gioco extends Activity {
         }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Assente", null, new java.io.ByteArrayInputStream(new byte[0]));
       }
-      @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !url.startsWith("https://" + HOST + "/"); }
+      @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+        if (url.startsWith("https://" + HOST + "/")) return false;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } // i link si aprono nel browser
+        catch (ActivityNotFoundException e) { /* nessun browser: resta nel gioco */ }
+        return true;
+      }
     });
     setContentView(web);
     web.loadUrl("https://" + HOST + "/index.html");

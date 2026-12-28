@@ -202,6 +202,15 @@ const deck = () => `<div class="white"><h2>Carte</h2><div>${seg('deck', Object.k
   <h3>Tutte le carte</h3><input class="in" id="q" type="search" placeholder="Cerca una carta" aria-label="Cerca una carta" value="${draft('q')}"><ul class="cl" id="cl">${cardList()}</ul></div>`;
 
 const REF = {zero: 'Perdi tutti i punti e riparti da zero', uno: 'Perdi 1 punto, ma non scendi mai sotto zero', niente: 'Non perdi punti'};
+const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const INFO = `<h3>Privacy, diritti e autore</h3><ul class="steps info">
+  <li><b>Privacy.</b> Nomi, punti e carte aggiunte restano salvati solo su questo dispositivo: non vengono inviati all'autore né ad altri. Niente account, pubblicità, cookie o statistiche.
+    <p>Il sito è ospitato da GitHub, che per sicurezza registra l'indirizzo IP di chi lo visita: ${link('https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement', 'informativa di GitHub')}.</p>
+    <p>Per cancellare tutto, elimina i dati di questo sito dalle impostazioni del browser.</p></li>
+  <li><b>Diritti.</b> © 2026 Mattia Siena, tutti i diritti riservati. Codice, grafica e testi delle carte non si possono copiare o ripubblicare senza il permesso dell'autore.
+    <p>I caratteri Bowlby One e Rubik sono dei rispettivi autori, con licenza ${link('https://openfontlicense.org/', 'SIL Open Font License')}.</p></li>
+  <li><b>Autore.</b> Puniscici è un gioco di Mattia Siena.
+    <p>${link('https://mattts.it/', 'mattts.it')} e ${link('https://github.com/mattiasiena', 'github.com/mattiasiena')}</p></li></ul>`;
 const PEN = [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']];
 const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
   <li><b>Pesca.</b> A ogni turno prendi una Sfida e uno Snag, e falli nello stesso momento.</li>
@@ -217,7 +226,7 @@ const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
   <div class="set"><p>Chi rifiuta una penitenza</p>${seg('refuse', PEN, rule('refuse'))}</div>
   <div class="set"><p>Chi salta il turno</p>${seg('skip', PEN, rule('skip'))}</div>
   <h3>Partita</h3><div class="row"><button class="btn s" data-a="again">${armed === 'again' ? 'Sicuro? Tocca ancora' : 'Azzera i punti e ricomincia'}</button><button class="btn s o" data-a="home">Torna alla schermata iniziale</button></div>
-  <p class="hint" style="margin-top:22px">Solo per maggiorenni: nessuno è mai obbligato a fare nulla.</p></div>`;
+  <p class="hint" style="margin-top:22px">Solo per maggiorenni: nessuno è mai obbligato a fare nulla.</p>${INFO}</div>`;
 
 const sheet = () => {
   const s = S.sheet; if (!s) return '';
