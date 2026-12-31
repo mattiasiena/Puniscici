@@ -35,6 +35,8 @@ const load = d => {
   if (d.rv !== 2) { S.rules.refuse = S.rules.refuse18 = 'uno'; S.rv = 2; }
   // Prima rifiuto e salto avevano una regola sola: chi salta parte da quella già scelta.
   if (!d.rules?.skip) { S.rules.skip = S.rules.refuse; S.rules.skip18 = S.rules.refuse18; }
+  // Penitenza aperta quando si poteva scegliere chi punisce: ora è chi ha il turno.
+  const h = S.sheet; if (h && !h.fail && !h.pend) { h.from = S.turn; if (h.to === S.turn) h.to = after(S.turn); }
 };
 const newId = p => p + (S.seq++) + Date.now().toString(36);
 
@@ -62,7 +64,6 @@ const draw = (t, not) => {
 // ---------- Aiuti ----------
 const P = id => S.players.find(p => p.id === id);
 const name = id => P(id)?.n ?? 'Il mazzo';
-const other = id => S.players.find(p => p.id !== id)?.id ?? null;
 const after = id => { const i = S.players.findIndex(p => p.id === id); return S.players[(i + 1) % S.players.length]?.id ?? null; };
 const pts = n => n === 1 ? '1 punto' : `${n} punti`;
 const note = x => { S.log.unshift(x); S.log.length = Math.min(S.log.length, 30); };
@@ -180,7 +181,7 @@ const play = () => {
 const people = () => `<div class="white"><h2>Giocatori</h2>${addForm()}
   <ul class="gp">${S.players.map(p => `<li class="${p.id === S.turn ? 'on' : ''}"><div class="l1"><input id="n-${p.id}" data-ren="${p.id}" maxlength="24" value="${esc(p.n)}" aria-label="Nome di ${esc(p.n)}">
     ${ic('meno', 'pt', 'Togli un punto a ' + p.n, `data-v="${p.id}" data-d="-1" ${p.p ? '' : 'disabled'}`)}<output aria-label="Punti">${p.p}</output>${ic('piu', 'pt', 'Aggiungi un punto a ' + p.n, `data-v="${p.id}" data-d="1"`)}${ic('cestino', 'delp', 'Togli ' + p.n + ' dalla partita', `data-v="${p.id}"`)}</div>
-    <div class="l2"><span>${p.id === S.turn ? 'È il suo turno. ' : ''}${p.c === 1 ? '1 penitenza fatta' : `${p.c} penitenze fatte`}</span><button class="btn s" data-a="punish" data-v="${p.id}">Punisci</button></div></li>`).join('')}</ul>
+    <div class="l2"><span>${p.id === S.turn ? 'È il suo turno. ' : ''}${p.c === 1 ? '1 penitenza fatta' : `${p.c} penitenze fatte`}</span>${p.id === S.turn ? '' : `<button class="btn s" data-a="punish" data-v="${p.id}">Punisci</button>`}</div></li>`).join('')}</ul>
   <div class="row" style="margin-top:14px"><button class="btn s o" data-a="shuffle">Mescola l'ordine dei turni</button></div>
   ${S.pending.length ? `<h3>Penitenze in sospeso</h3><ul class="pend">${S.pending.map(q => `<li><button data-a="openp" data-v="${q.id}"><b>${esc(name(q.to))}</b><span>${esc(q.x)}</span></button></li>`).join('')}</ul>` : ''}
   ${S.log.length ? `<h3>Ultime mosse</h3><ul class="log">${S.log.slice(0, 10).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</div>`;
@@ -218,7 +219,7 @@ const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
   <li><b>Non ce la fai o non vuoi?</b> Ti tocca una Penitenza.</li>
   <li><b>Rifiuti la Penitenza?</b> ${REF[rule('refuse')]}.</li>
   <li><b>Salti il turno?</b> ${REF[rule('skip')]}.</li>
-  <li><b>In più, in questa app:</b> puoi cambiare le carte che non ti piacciono, punire un altro giocatore quando vuoi e lasciare una penitenza in sospeso per dopo.</li></ol>
+  <li><b>In più, in questa app:</b> puoi cambiare le carte che non ti piacciono, punire un altro giocatore quando è il tuo turno e lasciare una penitenza in sospeso per dopo.</li></ol>
   <h3>Impostazioni</h3>
   <div class="set"><p>Modalità</p>${seg('mode', Object.entries(MODES).map(([k, m]) => [k, m.n]), S.mode)}</div>
   <div class="set"><p>Punti per vincere</p>${seg('goal', [[3, '3'], [5, '5'], [10, '10'], [0, 'Senza fine']], S.rules.goal)}</div>
@@ -234,7 +235,7 @@ const sheet = () => {
   const pick = (label, a, list, cur) => `<div class="pick"><p>${label}</p><div>${list.map(p => `<button data-a="${a}" data-v="${p.id}" aria-pressed="${p.id === cur}">${esc(p.n)}</button>`).join('')}</div></div>`;
   return `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
   <div class="ph">${dad('furioso')}<h2 id="sh" tabindex="-1" class="${name(s.to).length > 10 ? 'lungo' : ''}">Penitenza per ${esc(name(s.to))}</h2>${ic('x', 'close', 'Chiudi')}</div>
-  ${q || s.fail ? '' : pick('Chi punisce?', 'from', S.players, s.from) + pick('Chi la riceve?', 'to', S.players.filter(p => p.id !== s.from), s.to)}
+  ${q || s.fail ? '' : `<p class="chi">Punisce <b>${esc(name(s.from))}</b>: è il suo turno</p>` + pick('Chi la riceve?', 'to', S.players.filter(p => p.id !== s.from), s.to)}
   <article class="card cast ${flip.includes('c') ? 'flip' : ''} ${x && x.length > 62 ? 'long' : ''}"><header><h3>Penitenza</h3>${q ? '' : '<button class="chg" data-a="swapc" aria-label="Cambia Penitenza">Cambia</button>'}</header><p>${esc(x) || 'Il mazzo è vuoto: riattiva qualche carta'}</p></article>
   <div class="row"><button class="btn w" data-a="refuse">${s.fail ? 'Rifiuta e salta' : 'Rifiuta'}${costs('refuse')}</button><button class="btn y" data-a="served">Penitenza fatta</button></div>
   ${q ? '' : '<button class="txt" data-a="later">Lasciala in sospeso</button>'}</div>`;
@@ -312,9 +313,9 @@ const A = {
   fail() { stopTimer(); act(() => openSheet({to: S.turn, fail: true})); },
   next() { act(() => goTurn(after(S.turn))); },
   skip() { const id = S.turn; act(() => { penalty(P(id), 'skip'); note(`${name(id)} salta il turno`); goTurn(after(id)); }); toast(rule('skip') === 'niente' ? `${name(id)} salta il turno` : `${name(id)} salta: resta a ${pts(P(id).p)}`); },
-  punish(v) { act(() => { const from = v && v === S.turn ? other(v) : S.turn; openSheet({from, to: v || after(S.turn)}); }); },
+  // Punisce sempre chi è di turno, e mai se stesso.
+  punish(v) { act(() => openSheet({from: S.turn, to: v && v !== S.turn ? v : after(S.turn)})); },
   openp(v) { act(() => openSheet({to: S.pending.find(p => p.id === v).to, from: S.pending.find(p => p.id === v).from, pend: v})); },
-  from(v) { act(() => { S.sheet.from = v; if (S.sheet.to === v) S.sheet.to = after(v); }); },
   to(v) { act(() => { S.sheet.to = v; }); },
   swapc() { flip = 'c'; act(() => { S.sheet.c = draw('c', S.sheet.c); }); },
   close() { act(() => closeSheet(false)); },

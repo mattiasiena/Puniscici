@@ -154,6 +154,7 @@ textarea.in{min-height:92px;resize:vertical;line-height:1.35;display:block}
 .ph{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:10px;align-items:center}
 .ph svg{width:92px;height:auto}.ph .ic svg{width:26px}
 .ph h2{font-size:clamp(22px,6.4vw,30px)}.ph .lungo{font-size:clamp(17px,4.9vw,26px)}
+.chi{font-weight:600;overflow-wrap:anywhere}.chi b{color:var(--giallo);font-weight:700}
 .pick p{font-weight:600;margin-bottom:10px}
 /* Con tanti nomi l'elenco scorre: la terza riga a metà fa capire che continua */
 .pick div{position:relative;display:flex;gap:8px;flex-wrap:wrap;max-height:130px;overflow-y:auto;padding:3px;margin:-3px}

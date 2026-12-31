@@ -19,7 +19,7 @@ Funziona su iPhone, Android e computer, senza account e senza passare da uno sto
 3. **Non ce la fai o non vuoi?** Ti tocca una Penitenza.
 4. **Rifiuti la Penitenza o salti il turno?** Perdi 1 punto, ma non scendi mai sotto zero.
 
-Vince chi arriva per primo a 5 punti. Si può anche cambiare una carta che non piace (3 volte per turno), punire un altro giocatore quando si vuole e lasciare una penitenza in sospeso per dopo.
+Vince chi arriva per primo a 5 punti. Si può anche cambiare una carta che non piace (3 volte per turno), punire un altro giocatore durante il proprio turno e lasciare una penitenza in sospeso per dopo.
 
 ## Cosa si può fare
 
