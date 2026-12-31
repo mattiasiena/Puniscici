@@ -26,7 +26,7 @@ Vince chi arriva per primo a 5 punti. Si può anche cambiare una carta che non p
 - Giocare da **2 a 25 giocatori**, aggiungendoli o togliendoli anche a partita iniziata.
 - Scegliere tra due modalità: **Classica** e **+18**.
 - Aggiungere le proprie carte, e modificare o escludere quelle del mazzo.
-- Sfidare il tempo: appena si pescano le carte parte un timer da 30 secondi, che si può fermare.
+- Sfidare il tempo: appena si pescano le carte parte un timer da 30 secondi, che si può mettere in pausa.
 - Chiudere il gioco e riprendere la partita dopo.
 
 Da computer la classifica resta accanto alle carte e, quando i giocatori sono tanti, i nomi scorrono con la loro barra.

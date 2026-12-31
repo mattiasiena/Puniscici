@@ -23,7 +23,7 @@ const fresh = () => ({
   piles: {s: [], t: [], c: []}, mode: 'classica', packs: {base: true, hot: true, adult: false, drink: false}, off: {}, edits: {}, mine: {s: [], t: [], c: []},
   rules: {goal: 5, swaps: 3, refuse: 'uno', refuse18: 'uno', skip: 'uno', skip18: 'uno'}, rv: 2, pending: [], log: [], sheet: null, deck: 's', editing: null, drafts: {}, seq: 1
 });
-let S = fresh(), flip = '', timer = 0, left = 0, toastT = 0, audio = null, armed = '';
+let S = fresh(), flip = '', timer = 0, rest = 0, end = 0, toastT = 0, audio = null, armed = '';
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* senza memoria si gioca lo stesso */ } };
 const load = d => {
@@ -78,16 +78,19 @@ const penalty = (p, k) => { const r = rule(k); p.p = r === 'zero' ? 0 : r === 'u
 const costs = k => ({zero: ', va a zero', uno: ', −1\u00a0punto', niente: ''}[rule(k)]);
 const canSwap = () => S.rules.swaps === 0 || S.swaps < S.rules.swaps;
 
-const stopTimer = () => { clearInterval(timer); timer = 0; left = 0; };
+// rest: millisecondi rimasti. In pausa restano, così riprendendo si continua da lì; a zero il timer riparte da 30.
+const stopTimer = () => { clearInterval(timer); timer = 0; rest = 0; };
+const pauseTimer = () => { if (!timer) return; clearInterval(timer); timer = 0; rest = Math.max(1, end - Date.now()); };
+const timerText = () => rest ? `${Math.ceil(rest / 1000)} s, ${timer ? 'ferma' : 'riprendi'}` : '30 secondi';
 const beep = () => { try { const o = audio.createOscillator(), g = audio.createGain(); o.type = 'square'; o.frequency.value = 520; g.gain.setValueAtTime(.12, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .7); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .7); } catch (e) { /* niente audio */ } };
 const startTimer = () => {
-  stopTimer();
+  clearInterval(timer);
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
-  const end = Date.now() + 30000; left = 30;
+  rest = rest || 30000; end = Date.now() + rest;
   timer = setInterval(() => {
-    left = Math.ceil((end - Date.now()) / 1000);
-    if (left <= 0) { stopTimer(); beep(); navigator.vibrate?.([200, 80, 200]); toast('Tempo scaduto!'); }
-    const b = $('timer'); if (b) b.textContent = left ? `${left} s, ferma` : '30 secondi';
+    rest = end - Date.now();
+    if (rest <= 0) { stopTimer(); beep(); navigator.vibrate?.([200, 80, 200]); toast('Tempo scaduto!'); }
+    const b = $('timer'); if (b) b.textContent = timerText();
   }, 200);
 };
 
@@ -169,7 +172,7 @@ const play = () => {
   } else {
     const d = S.phase === 'draw';
     const rest = S.rules.swaps ? S.rules.swaps - S.swaps : 0;
-    body = `${chips()}<div class="who"><h2>Tocca a ${esc(p.n)}</h2>${d ? '' : `<button class="btn s" id="timer" data-a="timer">${left ? `${left} s, ferma` : '30 secondi'}</button>`}</div>
+    body = `${chips()}<div class="who"><h2>Tocca a ${esc(p.n)}</h2>${d ? '' : `<button class="btn s" id="timer" data-a="timer">${timerText()}</button>`}</div>
       <div class="deck">${d ? `<div class="card dare back">${BAFFI}<h3>Sfida</h3></div><div class="card twist back">${BAFFI}<h3>Snag</h3></div>` : cardBox('s', 'dare') + cardBox('t', 'twist')}</div>
       ${d ? `<button class="btn y" data-a="draw">Pesca le carte</button><div class="row"><button class="btn s o" data-a="skip">Salta il turno${costs('skip')}</button><button class="btn s" data-a="punish">Punisci qualcuno</button></div>`
           : `<div class="row"><button class="btn w" data-a="fail">Non ce la faccio</button><button class="btn y" data-a="ok">Fatto, +1 punto</button></div>
@@ -291,7 +294,7 @@ const A = {
   tab(v) { S.tab = v; armed = ''; save(); render(); },
   start() { act(() => { if (S.phase === 'win') reset(); S.on = true; S.tab = 'gioca'; if (!P(S.turn)) goTurn(S.players[0].id); }); },
   nuova() { confirmTwice('nuova', () => { reset(); S.on = true; }); },
-  home() { stopTimer(); act(() => { S.on = false; S.tab = 'gioca'; }); },
+  home() { pauseTimer(); act(() => { S.on = false; S.tab = 'gioca'; }); },
   delp(v) {
     const n = name(v);
     act(() => {
@@ -304,14 +307,14 @@ const A = {
   },
   pt(v, d) { act(() => { const p = P(v); p.p = Math.max(0, p.p + +d); note(`Punti di ${p.n} corretti a ${p.p}`); }); },
   shuffle() { act(() => { const a = S.players; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }); toast('Ordine mescolato'); },
-  draw() { flip = 'st'; act(() => { S.card = {s: draw('s'), t: draw('t')}; S.swaps = 0; S.phase = 'play'; if (S.card.s || S.card.t) startTimer(); }); },
+  draw() { flip = 'st'; act(() => { S.card = {s: draw('s'), t: draw('t')}; S.swaps = 0; S.phase = 'play'; stopTimer(); if (S.card.s || S.card.t) startTimer(); }); },
   swap(v) { if (!canSwap()) return; flip = v; act(() => { S.card[v] = draw(v, S.card[v]); S.swaps++; }); },
-  timer() { if (timer) { stopTimer(); render(); } else { startTimer(); render(); } },
+  timer() { if (timer) pauseTimer(); else startTimer(); render(); },
   ok() {
     act(() => { const p = P(S.turn); p.p++; note(`${p.n} supera la sfida: ${text(S.card.s)}, ${text(S.card.t)}`); stopTimer(); S.phase = S.rules.goal && p.p >= S.rules.goal ? 'win' : 'done'; });
     navigator.vibrate?.(40);
   },
-  fail() { stopTimer(); act(() => openSheet({to: S.turn, fail: true})); },
+  fail() { pauseTimer(); act(() => openSheet({to: S.turn, fail: true})); },
   next() { act(() => goTurn(after(S.turn))); },
   skip() { const id = S.turn; act(() => { penalty(P(id), 'skip'); note(`${name(id)} salta il turno`); goTurn(after(id)); }); toast(rule('skip') === 'niente' ? `${name(id)} salta il turno` : `${name(id)} salta: resta a ${pts(P(id).p)}`); },
   // Punisce sempre chi è di turno, e mai se stesso.
