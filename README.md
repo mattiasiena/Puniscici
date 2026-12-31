@@ -26,7 +26,6 @@ Vince chi arriva per primo a 5 punti. Si può anche cambiare una carta che non p
 - Giocare da **2 a 25 giocatori**, aggiungendoli o togliendoli anche a partita iniziata.
 - Scegliere tra due modalità: **Classica** e **+18**.
 - Aggiungere le proprie carte, e modificare o escludere quelle del mazzo.
-- Scrivere una penitenza al momento, invece di pescarla.
 - Usare il timer da 30 secondi.
 - Chiudere il gioco e riprendere la partita dopo.
 

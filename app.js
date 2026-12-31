@@ -230,13 +230,12 @@ const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
 
 const sheet = () => {
   const s = S.sheet; if (!s) return '';
-  const q = s.pend && S.pending.find(p => p.id === s.pend), x = q ? q.x : s.own ? null : text(s.c);
+  const q = s.pend && S.pending.find(p => p.id === s.pend), x = q ? q.x : text(s.c);
   const pick = (label, a, list, cur) => `<div class="pick"><p>${label}</p><div>${list.map(p => `<button data-a="${a}" data-v="${p.id}" aria-pressed="${p.id === cur}">${esc(p.n)}</button>`).join('')}</div></div>`;
   return `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
   <div class="ph">${dad('furioso')}<h2 id="sh" tabindex="-1" class="${name(s.to).length > 10 ? 'lungo' : ''}">Penitenza per ${esc(name(s.to))}</h2>${ic('x', 'close', 'Chiudi')}</div>
   ${q || s.fail ? '' : pick('Chi punisce?', 'from', S.players, s.from) + pick('Chi la riceve?', 'to', S.players.filter(p => p.id !== s.from), s.to)}
-  <article class="card cast ${flip.includes('c') ? 'flip' : ''} ${x && x.length > 62 ? 'long' : ''}"><header><h3>Penitenza</h3>${q ? '' : `<span class="row"><button class="chg" data-a="own">${s.own ? 'Pesca dal mazzo' : 'Scrivi tu'}</button>${s.own ? '' : '<button class="chg" data-a="swapc">Cambia</button>'}</span>`}</header>
-  ${s.own && !q ? `<textarea class="in" id="own" maxlength="200" aria-label="Scrivi la penitenza" placeholder="Scrivi la penitenza che vuoi">${draft('own')}</textarea>` : `<p>${esc(x) || 'Il mazzo è vuoto: scrivi tu la penitenza'}</p>`}</article>
+  <article class="card cast ${flip.includes('c') ? 'flip' : ''} ${x && x.length > 62 ? 'long' : ''}"><header><h3>Penitenza</h3>${q ? '' : '<button class="chg" data-a="swapc" aria-label="Cambia Penitenza">Cambia</button>'}</header><p>${esc(x) || 'Il mazzo è vuoto: riattiva qualche carta'}</p></article>
   <div class="row"><button class="btn w" data-a="refuse">${s.fail ? 'Rifiuta e salta' : 'Rifiuta'}${costs('refuse')}</button><button class="btn y" data-a="served">Penitenza fatta</button></div>
   ${q ? '' : '<button class="txt" data-a="later">Lasciala in sospeso</button>'}</div>`;
 };
@@ -277,10 +276,10 @@ const render = () => {
 };
 
 // ---------- Azioni ----------
-const openSheet = o => { S.sheet = {from: null, to: null, c: draw('c'), own: false, fail: false, pend: null, ...o}; flip = 'c'; delete S.drafts.own; };
-const sheetText = () => { const s = S.sheet; return s.pend ? S.pending.find(p => p.id === s.pend)?.x : s.own ? (S.drafts.own ?? '').trim() : text(s.c); };
-const closeSheet = done => { const s = S.sheet; if (s.pend && done) S.pending = S.pending.filter(p => p.id !== s.pend); S.sheet = null; delete S.drafts.own; if (s.fail && done) goTurn(after(S.turn)); };
-const needText = () => { if (sheetText()) return true; toast('Scrivi prima la penitenza'); $('own')?.focus(); return false; };
+const openSheet = o => { S.sheet = {from: null, to: null, c: draw('c'), fail: false, pend: null, ...o}; flip = 'c'; };
+const sheetText = () => { const s = S.sheet; return s.pend ? S.pending.find(p => p.id === s.pend)?.x : text(s.c); };
+const closeSheet = done => { const s = S.sheet; if (s.pend && done) S.pending = S.pending.filter(p => p.id !== s.pend); S.sheet = null; if (s.fail && done) goTurn(after(S.turn)); };
+const needText = () => { if (sheetText()) return true; toast('Riattiva qualche penitenza in Carte'); return false; };
 const by = s => s.from ? `, decisa da ${name(s.from)}` : '';
 const confirmTwice = (k, fn) => { if (armed === k) { armed = ''; act(fn); } else { armed = k; render(); setTimeout(() => { if (armed === k) { armed = ''; if (S.tab === 'regole' || !S.on) render(); } }, 3500); } };
 const reset = () => { S.players.forEach(p => { p.p = 0; p.c = 0; }); S.pending = []; S.log = []; S.sheet = null; S.tab = 'gioca'; goTurn(S.players[0].id); };
@@ -317,7 +316,6 @@ const A = {
   openp(v) { act(() => openSheet({to: S.pending.find(p => p.id === v).to, from: S.pending.find(p => p.id === v).from, pend: v})); },
   from(v) { act(() => { S.sheet.from = v; if (S.sheet.to === v) S.sheet.to = after(v); }); },
   to(v) { act(() => { S.sheet.to = v; }); },
-  own() { act(() => { S.sheet.own = !S.sheet.own; }); if (S.sheet.own) $('own')?.focus(); },
   swapc() { flip = 'c'; act(() => { S.sheet.c = draw('c', S.sheet.c); }); },
   close() { act(() => closeSheet(false)); },
   served() { if (!needText()) return; const n = name(S.sheet.to); act(() => { const s = S.sheet; P(s.to).c++; note(`${n} sconta la penitenza${by(s)}: ${sheetText()}`); closeSheet(true); }); toast(`${n} ha pagato`); },

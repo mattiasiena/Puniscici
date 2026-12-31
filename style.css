@@ -85,7 +85,7 @@ textarea.in{min-height:92px;resize:vertical;line-height:1.35;display:block}
 .card header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
 .dare{transform:rotate(-1.2deg)}.dare h3{color:var(--rosa)}
 .twist{background:var(--giallo);transform:rotate(1.2deg);margin-top:-8px;padding-top:18px}
-.cast{background:var(--ink2);color:#fff}.cast h3{color:var(--giallo);font-size:clamp(16px,4.7vw,20px)}.cast .chg{padding:0 clamp(9px,2.6vw,14px)}
+.cast{background:var(--ink2);color:#fff}.cast h3{color:var(--giallo)}
 .back{place-content:center;align-items:center;border:8px solid #fff;color:#fff;background:var(--ink)}
 .back.twist{border-color:var(--giallo);color:var(--giallo)}
 .back svg{width:min(170px,44%);height:auto;fill:currentColor}
