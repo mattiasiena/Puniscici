@@ -81,6 +81,7 @@ const canSwap = () => S.rules.swaps === 0 || S.swaps < S.rules.swaps;
 const stopTimer = () => { clearInterval(timer); timer = 0; left = 0; };
 const beep = () => { try { const o = audio.createOscillator(), g = audio.createGain(); o.type = 'square'; o.frequency.value = 520; g.gain.setValueAtTime(.12, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .7); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .7); } catch (e) { /* niente audio */ } };
 const startTimer = () => {
+  stopTimer();
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
   const end = Date.now() + 30000; left = 30;
   timer = setInterval(() => {
@@ -214,7 +215,7 @@ const INFO = `<h3>Privacy, diritti e autore</h3><ul class="steps info">
     <p>${link('https://mattts.it/', 'mattts.it')} e ${link('https://github.com/mattiasiena', 'github.com/mattiasiena')}</p></li></ul>`;
 const PEN = [['zero', 'Va a zero'], ['uno', 'Perde 1'], ['niente', 'Niente']];
 const rules = () => `<div class="white"><h2>Regole</h2><ol class="steps">
-  <li><b>Pesca.</b> A ogni turno prendi una Sfida e uno Snag, e falli nello stesso momento.</li>
+  <li><b>Pesca.</b> A ogni turno prendi una Sfida e uno Snag, e falli nello stesso momento. Il timer da 30 secondi parte da solo.</li>
   <li><b>Ce la fai?</b> Prendi 1 punto.</li>
   <li><b>Non ce la fai o non vuoi?</b> Ti tocca una Penitenza.</li>
   <li><b>Rifiuti la Penitenza?</b> ${REF[rule('refuse')]}.</li>
@@ -303,7 +304,7 @@ const A = {
   },
   pt(v, d) { act(() => { const p = P(v); p.p = Math.max(0, p.p + +d); note(`Punti di ${p.n} corretti a ${p.p}`); }); },
   shuffle() { act(() => { const a = S.players; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }); toast('Ordine mescolato'); },
-  draw() { flip = 'st'; act(() => { S.card = {s: draw('s'), t: draw('t')}; S.swaps = 0; S.phase = 'play'; }); },
+  draw() { flip = 'st'; act(() => { S.card = {s: draw('s'), t: draw('t')}; S.swaps = 0; S.phase = 'play'; if (S.card.s || S.card.t) startTimer(); }); },
   swap(v) { if (!canSwap()) return; flip = v; act(() => { S.card[v] = draw(v, S.card[v]); S.swaps++; }); },
   timer() { if (timer) { stopTimer(); render(); } else { startTimer(); render(); } },
   ok() {
